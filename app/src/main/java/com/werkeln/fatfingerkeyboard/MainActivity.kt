@@ -1,4 +1,4 @@
-package com.thomaswcode.fatfingerkeyboard
+package com.werkeln.fatfingerkeyboard
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -29,6 +29,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.ViewModel
 
 class MainActivity : ComponentActivity() {
@@ -52,7 +53,7 @@ class MainActivity : ComponentActivity() {
                 )
             }
             MaterialTheme(colorScheme = colors) {
-                PracticeScreen(practice.state) { practice.state = it }
+                PracticeScreen(practice)
             }
         }
     }
@@ -63,7 +64,8 @@ class PracticeModel : ViewModel() {
 }
 
 @Composable
-private fun PracticeScreen(state: Practice, update: (Practice) -> Unit) {
+private fun PracticeScreen(model: PracticeModel) {
+    val state = model.state
     val colors = MaterialTheme.colorScheme
     BoxWithConstraints(Modifier.fillMaxSize().background(colors.background).safeDrawingPadding()) {
         val available = maxHeight
@@ -80,7 +82,9 @@ private fun PracticeScreen(state: Practice, update: (Practice) -> Unit) {
                             .clip(RoundedCornerShape(11.dp))
                             .background(if (active) colors.primary else colors.surfaceVariant)
                             .semantics { selected = active }
-                            .clickable(role = Role.Tab) { update(state.copy(layout = layout, numbers = false)) },
+                            .clickable(role = Role.Tab) {
+                                model.state = model.state.copy(layout = layout, page = Page.Letters)
+                            },
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
@@ -98,16 +102,31 @@ private fun PracticeScreen(state: Practice, update: (Practice) -> Unit) {
                     header()
                     Message(state.draft)
                 }
-                Box(Modifier.weight(0.58f)) { Keyboard(state, available, update) }
+                Box(Modifier.weight(0.58f)) { Keyboard(model, Modifier.fillMaxWidth()) }
             }
         } else {
             Column(Modifier.fillMaxSize()) {
                 header()
                 Box(Modifier.weight(1f)) { Message(state.draft) }
-                Keyboard(state, available - 124.dp, update)
+                Keyboard(model, Modifier.fillMaxWidth().heightIn(max = available - 124.dp))
             }
         }
     }
+}
+
+@Composable
+private fun Keyboard(model: PracticeModel, modifier: Modifier) {
+    AndroidView(
+        modifier = modifier,
+        factory = { context ->
+            KeyboardView(context) { key ->
+                // Two taps can arrive before the next Compose frame.
+                model.state = model.state.press(key)
+                model.state.board
+            }
+        },
+        update = { it.show(model.state.board) },
+    )
 }
 
 @Composable

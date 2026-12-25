@@ -42,7 +42,7 @@ Read the upper block as the left hand of a laptop keyboard. The right hand sits 
 
 - Use a wider gap and a subtle tint to distinguish the two blocks. Keep every letter in a fixed position.
 - Start with bold 25 sp letters, about 29 dp at the current font scale. Check actual rendering on the phone. Use clear boundaries and strong contrast in both themes.
-- Keep capitals on the keys like a laptop. Type lowercase by default. Highlight Shift for one capital. Start sentences with a capital in ordinary prose.
+- Show each letter in the case it will type. Highlight Shift when uppercase is active. Start sentences with a capital in ordinary prose.
 - Highlight the pressed key immediately. Commit once on release. Allow a slide to the intended key before release. Cancel if the finger leaves the board. No timed gestures or repeat on hold.
 - Keep 123, ABC, Space and the editing controls in consistent places. Include digits, common symbols, @ and £. Give numeric fields a number pad.
 - Leave sending to the app in chat fields. Keep Delete well away from any action that submits text.
@@ -59,15 +59,15 @@ Read the upper block as the left hand of a laptop keyboard. The right hand sits 
 1. Use a local practice screen. Leave the default keyboard alone. Use invented messages and send nothing.
 2. Start with Gboard. Give each proposed layout a short warm-up. Explain the two blocks once. Let the user type unaided after that.
 3. Try “See you at five”, “I'm on my way.” and “Tea at 4?” on each layout. Swap the order of the two designs on a second pass.
-4. Give the user the two seeded mistakes above. Ask them to fix each and recover one accidental deletion. Avoid pointing to the controls.
+4. Type the two mistakes above. Ask the user to fix each and recover one accidental deletion. Avoid pointing to the controls.
 5. Count wrong letters on the first tap, searches that need help and corrections completed unaided. Ask which layout feels easiest. Record counts only.
 
 Prefer stacked QWERTY if it reduces mis-hits, both corrections work unaided and finding letters feels acceptable. Keep conventional QWERTY if moving between blocks makes finding keys harder. If neither improves on Gboard, keep Gboard and revisit the layout before building a system keyboard.
 
-## Android implementation after the trial
+## Android keyboard checks
 
-1. Build the practice screen and reusable key layout in Kotlin. Test touch boundaries, cancellation, long presses, Shift, symbols, cursor movement and Undo.
-2. Connect the chosen layout to an Android [InputMethodService](https://developer.android.com/develop/ui/views/touch-and-input/creating-input-method). Use [InputConnection](https://developer.android.com/reference/android/view/inputmethod/InputConnection) to edit the current field. Respect selections and field actions. Test emoji and accented characters as single visible units.
+1. Check the shared keyboard view in the app and in Stacked mode in another app. Test touch boundaries, cancellation, long presses, Shift, symbols, cursor movement and Undo.
+2. Check the Android [InputMethodService](https://developer.android.com/develop/ui/views/touch-and-input/creating-input-method) with editors that expose different [InputConnection](https://developer.android.com/reference/android/view/inputmethod/InputConnection) features. Check selections and field actions. Test emoji and accented characters as single visible units.
 3. Keep typing offline. Omit internet permission, analytics, saved keystrokes, learning and automatic word replacement. Hold at most one deletion in memory. Disable previews and Undo in password and PIN fields. Never read those fields for corrections.
 4. Check the preferred messaging app, a browser search, a multi-line note, number fields and a dummy password. Check keyboard switching, screen fit, font scaling and the settings shortcut back to Gboard.
 5. Let the user enable the keyboard and practise switching back. Keep Gboard installed. Choose a default only after the phone trial.

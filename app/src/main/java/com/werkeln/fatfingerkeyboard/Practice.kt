@@ -1,0 +1,94 @@
+package com.werkeln.fatfingerkeyboard
+
+internal enum class Layout(val label: String, val rows: List<String>) {
+    Stacked("Stacked", listOf("QWERT", "ASDFG", "ZXCV'", "YUIOP", "HJKL?", "BNM,.")),
+    Standard("Standard", listOf("QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM", "'?,.")),
+}
+
+internal val symbols = listOf("12345", "67890", "+-=/%", "@#£&!", "():;_", "\"*,.?")
+internal val moreSymbols = listOf("12345", "67890", "[]{}<", ">|~^\u0060", "$€¥\\•", "©®°…'")
+
+internal enum class Page { Letters, Numbers, More }
+
+internal data class Board(
+    val layout: Layout = Layout.Stacked,
+    val page: Page = Page.Letters,
+    val capital: Boolean = false,
+    val canUndo: Boolean = false,
+    val canGoLeft: Boolean = true,
+    val canGoRight: Boolean = true,
+    val enter: String = "↵",
+    val switcher: Boolean = false,
+) {
+    val rows get() = when (page) {
+        Page.Letters -> layout.rows
+        Page.Numbers -> symbols
+        Page.More -> moreSymbols
+    }
+
+    fun label(key: String): String = when {
+        key == "↵" -> enter
+        key.length == 1 && key[0] in 'A'..'Z' && !capital -> key.lowercase()
+        else -> key
+    }
+
+    fun enabled(key: String) = when (key) {
+        "←", "Delete" -> canGoLeft
+        "→" -> canGoRight
+        "Undo" -> canUndo
+        "Shift" -> page == Page.Letters
+        else -> true
+    }
+}
+
+internal data class Draft(val text: String = "", val cursor: Int = text.length) {
+    val sentenceStart: Boolean
+        get() {
+            var i = cursor - 1
+            while (i >= 0 && text[i].isWhitespace()) {
+                if (text[i] == '\n') return true
+                i--
+            }
+            return i < 0 || (i < cursor - 1 && text[i] in ".!?")
+        }
+
+    fun replace(start: Int, value: String) =
+        Draft(text.replaceRange(start, cursor, value), start + value.length)
+}
+
+internal data class Practice(
+    val layout: Layout = Layout.Stacked,
+    val draft: Draft = Draft(),
+    val undo: Draft? = null,
+    val page: Page = Page.Letters,
+    val shift: Boolean? = null,
+) {
+    val board = Board(layout, page, shift ?: draft.sentenceStart, undo != null,
+        draft.cursor > 0, draft.cursor < draft.text.length)
+
+    fun press(key: String): Practice {
+        if (!board.enabled(key)) return this
+        val pos = draft.cursor
+        return when (key) {
+            "←", "→" -> copy(
+                draft = draft.copy(cursor = if (key == "←") pos - 1 else pos + 1),
+                undo = null,
+                shift = null,
+            )
+            "Undo" -> copy(draft = checkNotNull(undo), undo = null, shift = null)
+            "Delete" -> copy(draft = draft.replace(pos - 1, ""), undo = draft, shift = null)
+            "Shift" -> copy(shift = !board.capital)
+            "123" -> copy(page = Page.Numbers, shift = null)
+            "More" -> copy(page = Page.More)
+            "ABC" -> copy(page = Page.Letters, shift = null)
+            else -> {
+                val value = when (key) {
+                    "Space" -> " "
+                    "↵" -> "\n"
+                    else -> board.label(key)
+                }
+                copy(draft = draft.replace(pos, value), undo = null, shift = null)
+            }
+        }
+    }
+}
