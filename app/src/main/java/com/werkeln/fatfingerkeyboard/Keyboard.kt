@@ -61,7 +61,9 @@ internal class KeyboardView(context: Context, private val press: (String) -> Boa
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val rowHeight = if (stacked || board.page != Page.Letters) 52 else 64
-        val desired = dp(rowHeight * lines.size + 8) + gap
+        val screenHeight = resources.configuration.screenHeightDp
+        val desired = minOf(dp(rowHeight * lines.size + 8) + gap,
+            dp((screenHeight - 140).coerceAtLeast(200)))
         val w = MeasureSpec.getSize(widthMeasureSpec)
         val h = resolveSize(desired, heightMeasureSpec)
         setMeasuredDimension(w, h)
