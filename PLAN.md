@@ -1,6 +1,6 @@
 # One-tap keyboard for the Doro 8200
 
-Try Paired QWERTY in the practice pad first. Keep Gboard available throughout. The deciding test is whether the person typing can find letters and fix errors independently.
+Try Stacked QWERTY in the practice pad first. Keep Gboard available throughout. The deciding test is whether the person typing can find letters and fix errors independently.
 
 ## What the keyboard needs to do
 
@@ -15,12 +15,26 @@ The Doro runs Android 13 with Gboard. Android reports a 720 × 1560 pixel displa
 
 | Layout | Letter columns | Tap area per letter | Estimated keyboard height |
 | --- | ---: | ---: | ---: |
+| Stacked QWERTY | 5 | 67.6 × 52 dp | 431 dp |
 | Paired QWERTY | 5 | 67.6 × 52 dp | 438 dp |
-| Standard QWERTY | Up to 10 | 33.8 × 64 dp | 392 dp |
 
-These are design calculations using the full width. Tappable cells meet at their edges. The visible key faces sit inside them. Android [recommends at least 48 × 48 dp](https://support.google.com/accessibility/android/answer/7101858?hl=en) per target. Paired meets those dimensions here.
+These are design calculations using the full width. Tappable cells meet at their edges. The visible key faces sit inside them. Android [recommends at least 48 × 48 dp](https://support.google.com/accessibility/android/answer/7101858?hl=en) per target. Both layouts meet those dimensions here.
 
-Paired leaves about 221 dp above the keys before app controls and any extra insets. Check the actual space in each app. Keep the current line and the app's send button visible.
+Stacked leaves about 228 dp above the keys before app controls and any extra insets. Paired leaves about 221 dp. Check the actual space in each app. Keep the current line and the app's send button visible.
+
+## Stacked QWERTY
+
+The system keyboard and the practice pad open with the left half of QWERTY above the right half.
+
+```text
+   Q      W      E      R      T
+   A      S      D      F      G
+   Z      X      C      V      '
+
+   Y      U      I      O      P
+   H      J      K      L      ?
+   B      N      M      ,      .
+```
 
 ## Paired QWERTY
 
@@ -41,7 +55,7 @@ Each pair of lines follows one laptop row. Read the top line first, then the blu
   123    Shift      Space      ↵
 ```
 
-- Gaps separate the pairs. Teal outlines mark F and J in either case. Punctuation has a purple tint.
+- Gaps separate the pairs. Punctuation has a purple tint.
 - Start with bold 25 sp letters, about 29 dp at the current font scale. Check actual rendering on the phone. Use clear boundaries and strong contrast in both themes.
 - Show each letter in the case it will type. Highlight Shift when uppercase is active. Start sentences with a capital in ordinary prose.
 - Highlight the pressed key immediately. Commit once on release. Allow a slide to the intended key before release. Cancel if the finger leaves the board. No timed gestures or repeat on hold.
@@ -63,11 +77,11 @@ Each pair of lines follows one laptop row. Read the top line first, then the blu
 4. Type the two mistakes above. Ask the user to fix each and recover three accidental deletions. Avoid pointing to the controls.
 5. Count wrong letters on the first tap, searches that need help and corrections completed unaided. Ask which layout feels easiest. Record counts only.
 
-Compare how easily the user finds letters on Paired and Standard. Check whether the user makes fewer mistakes and can correct both examples unaided. Keep Gboard available throughout.
+Compare how easily the user finds letters on Stacked and Paired. Check whether the user makes fewer mistakes and can correct both examples unaided. Keep Gboard available throughout.
 
 ## Android keyboard checks
 
-1. Check the shared keyboard view in the practice pad and in another app using Paired. Test touch boundaries, cancellation, long presses, Shift, symbols, cursor movement and Undo.
+1. Check the shared keyboard view in the practice pad and in another app using Stacked. Test touch boundaries, cancellation, long presses, Shift, symbols, cursor movement and Undo.
 2. Check the Android [InputMethodService](https://developer.android.com/develop/ui/views/touch-and-input/creating-input-method) with editors that expose different [InputConnection](https://developer.android.com/reference/android/view/inputmethod/InputConnection) features. Check selections and field actions. Test emoji and accented characters as single visible units.
 3. Keep typing offline. Omit internet permission, analytics, saved keystrokes, learning and automatic word replacement. Hold at most 32 deletions in memory. Disable previews and Undo in password and PIN fields. Never read those fields for corrections.
 4. Check the preferred messaging app, a browser search, a multi-line note, number fields and a dummy password. Check keyboard switching, screen fit, font scaling and the settings shortcut back to Gboard.

@@ -1,11 +1,11 @@
 # Big Keys
 
-Big Keys provides a paired QWERTY keyboard for Android and a practice pad for comparing two layouts. The keyboard has no internet permission, advertising or saved typing history.
+Big Keys provides a stacked QWERTY keyboard for Android and a practice pad for comparing two layouts. The keyboard has no internet permission, advertising or saved typing history.
 
 ## Use it in other apps
 
 1. Open Android's on-screen keyboard settings. Enable **Big Keys** alongside your usual keyboard.
-2. Tap a text field and choose **Big Keys** in the keyboard picker. The system keyboard uses Paired.
+2. Tap a text field and choose **Big Keys** in the keyboard picker. The system keyboard uses Stacked.
 3. To change back, tap **123**, **More**, then **Switch**. Choose your usual keyboard. Android's keyboard picker also works.
 
 Letters show the case that will be typed. Shift overrides it once. The keyboard uses the field type to choose initial capitals and a starting page. Numeric fields open with digits. In chat fields marked Send, **Done** hides the keyboard and leaves sending to the app.
@@ -16,8 +16,9 @@ The system keyboard keeps deleted characters and a short piece of nearby text in
 
 ## Try it
 
-- Open **Big Keys**. The practice pad starts on **Paired**. Each QWERTY row spans two lines. The second line has a blue tint. F and J have teal outlines and punctuation has a separate colour.
-- Tap **Standard** for familiar rows. Switching layouts keeps the draft and cursor. It leaves the system keyboard on Paired.
+- Open **Big Keys**. The practice pad starts on **Stacked**. The left half of QWERTY sits above the right half.
+- Tap **Paired** to read each QWERTY row across two lines. The second line has a blue tint and punctuation has a purple tint.
+- Switching layouts keeps the draft and cursor. It leaves the system keyboard on Stacked.
 - Type a short message. Slide to another key before lifting your finger to change the letter. Slide off the keyboard to cancel.
 - Use **123** for numbers and symbols. **More** shows extra symbols. **ABC** returns to letters.
 - Use the arrows to move the cursor. **Delete** removes one character. Each tap on **Undo** restores one character.

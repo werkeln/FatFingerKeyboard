@@ -43,11 +43,8 @@ internal class KeyboardView(context: Context, private val press: (String) -> Boa
             lines = buildList {
                 add(listOf(Key("←"), Key("→"), Key("Undo", 1.35f), Key("Delete", 1.65f)))
                 next.rows.forEachIndexed { i, letters ->
-                    add(letters.map {
-                        Key(it.toString(),
-                            rightHalf = paired && i % 2 == 1,
-                            narrow = next.layout == Layout.Standard && i < 3 && next.page == Page.Letters)
-                    })
+                    val rightHalf = next.page == Page.Letters && if (paired) i % 2 == 1 else i >= 3
+                    add(letters.map { Key(it.toString(), rightHalf = rightHalf) })
                 }
                 add(listOf(Key(toggle, 1.14f), Key(mode, 1.24f), Key("Space", 2f), Key("↵")))
             }
@@ -63,29 +60,27 @@ internal class KeyboardView(context: Context, private val press: (String) -> Boa
     private fun spacingBefore(line: Int) = when {
         paired && line >= 5 -> dp(14)
         paired && line >= 3 -> dp(7)
-        board.layout == Layout.Paired && board.page != Page.Letters && line >= 4 -> dp(7)
+        line >= 4 -> dp(7)
         else -> 0
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val rowHeight = if (board.layout == Layout.Standard && board.page == Page.Letters) 64 else 52
         val gap = spacingBefore(lines.lastIndex)
         val screenHeight = resources.configuration.screenHeightDp
-        val desired = minOf(dp(rowHeight * lines.size + 8) + gap,
+        val desired = minOf(dp(52 * lines.size + 8) + gap,
             dp((screenHeight - 140).coerceAtLeast(200)))
         val w = MeasureSpec.getSize(widthMeasureSpec)
         val h = resolveSize(desired, heightMeasureSpec)
         setMeasuredDimension(w, h)
         val unit = (h - gap - dp(8)).coerceAtLeast(0) / lines.size.toFloat()
         lines.forEachIndexed { i, line ->
-            val margin = if (line.first().narrow) w * (10 - line.size) / 20f else 0f
             var total = 0f
             for (key in line) total += key.weight
-            var x = margin.roundToInt()
+            var x = 0
             var offset = 0f
             for (key in line) {
                 offset += key.weight
-                val end = (margin + (w - margin * 2) * offset / total).roundToInt()
+                val end = (w * offset / total).roundToInt()
                 key.x0 = x
                 key.y0 = dp(4) + (unit * i).roundToInt() + spacingBefore(i)
                 val height = (unit * (i + 1)).roundToInt() - (unit * i).roundToInt()
@@ -162,7 +157,7 @@ internal class KeyboardView(context: Context, private val press: (String) -> Boa
 
     private inner class Key(
         val code: String, val weight: Float = 1f,
-        val rightHalf: Boolean = false, val narrow: Boolean = false,
+        val rightHalf: Boolean = false,
     ) : View(context) {
         var x0 = 0
         var y0 = 0
@@ -170,8 +165,8 @@ internal class KeyboardView(context: Context, private val press: (String) -> Boa
             textAlign = Paint.Align.CENTER
             typeface = Typeface.DEFAULT_BOLD
         }
-        private val inset = if (narrow) density else 2 * density
-        private val radius = if (narrow) 6 * density else 8 * density
+        private val inset = 2 * density
+        private val radius = 8 * density
         private var label = ""
         private var baseline = 0f
 
@@ -207,11 +202,7 @@ internal class KeyboardView(context: Context, private val press: (String) -> Boa
 
         private fun fit() {
             if (width == 0 || height == 0) return
-            val sp = when {
-                label.length > 1 -> 17f
-                narrow -> 21f
-                else -> 25f
-            }
+            val sp = if (label.length > 1) 17f else 25f
             paint.textSize = minOf(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp,
                 resources.displayMetrics), height * 0.68f)
             val room = (width - 2 * inset - 6 * density).coerceAtLeast(1f)
@@ -227,19 +218,12 @@ internal class KeyboardView(context: Context, private val press: (String) -> Boa
                 code == "Delete" -> if (dark) 0xFF854710 else 0xFFFFD99C
                 code.length > 1 || code in "←→↵" -> if (dark) 0xFF185377 else 0xFFACE2FA
                 paired && code in "',.?" -> if (dark) 0xFF654675 else 0xFFF0D8FA
-                rightHalf -> if (dark) 0xFF17436C else 0xFFBFD9FF
+                paired && rightHalf -> if (dark) 0xFF17436C else 0xFFBFD9FF
                 paired -> if (dark) 0xFF4C596A else 0xFFFFFFFF
+                rightHalf -> if (dark) 0xFF27405E else 0xFFDFEDFF
                 else -> if (dark) 0xFF3A495C else 0xFFFFFFFF
             }.toInt()
-            canvas.drawRoundRect(inset, 2 * density, width - inset, height - 2 * density, radius, radius, paint)
-            if (paired && !active && (code == "F" || code == "J")) {
-                val edge = 5 * density
-                paint.color = if (dark) 0xFF8CFBE0.toInt() else 0xFF00665D.toInt()
-                paint.style = Paint.Style.STROKE
-                paint.strokeWidth = 2.5f * density
-                canvas.drawRoundRect(edge, edge, width - edge, height - edge, radius * 0.7f, radius * 0.7f, paint)
-                paint.style = Paint.Style.FILL
-            }
+            canvas.drawRoundRect(inset, inset, width - inset, height - inset, radius, radius, paint)
             paint.color = if (dark != active) 0xFFFFFFFF.toInt() else 0xFF0B1927.toInt()
             if (!isEnabled) paint.alpha = 135
             canvas.drawText(label, width / 2f, baseline, paint)

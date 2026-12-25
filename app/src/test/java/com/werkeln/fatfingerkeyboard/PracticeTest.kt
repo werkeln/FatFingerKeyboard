@@ -15,14 +15,17 @@ class PracticeTest {
         assertTrue(symbols.joinToString("").containsAllOf("0123456789@£!"))
     }
 
+    @Test fun stackedIsTheSystemAndPracticeDefault() {
+        assertEquals(listOf(Layout.Stacked, Layout.Paired), Layout.entries.toList())
+        assertEquals(Layout.Stacked, Board(switcher = true).layout)
+        assertEquals(Layout.Stacked, Practice().board.layout)
+        assertEquals(listOf("QWERT", "ASDFG", "ZXCV'", "YUIOP", "HJKL?", "BNM,."), Layout.Stacked.rows)
+    }
+
     @Test fun pairedWrapsEachQwertyRowIntoTwoFiveKeyRows() {
         val rows = Layout.Paired.rows
         assertEquals(listOf("QWERT", "YUIOP", "ASDFG", "HJKL'", "ZXCVB", "NM,.?"), rows)
-        assertEquals(Layout.Standard.rows.take(3), rows.chunked(2).map { it.joinToString("").filter(Char::isLetter) })
-        assertEquals(listOf(Layout.Paired, Layout.Standard), Layout.entries.toList())
-        assertEquals(Layout.Paired, Board(switcher = true).layout)
-        assertEquals(Layout.Paired, Practice().board.layout)
-        val paired = Practice().press("F").press("J").press("?")
+        val paired = Practice(layout = Layout.Paired).press("F").press("J").press("?")
         assertEquals("Fj?", paired.draft.text)
         assertEquals(symbols, paired.press("123").board.rows)
         assertEquals(paired, paired.press("123").press("ABC"))
@@ -108,7 +111,7 @@ class PracticeTest {
 
     @Test fun switchesKeepDraftAndCursor() {
         val start = Practice().press("A").press("B").press("←")
-        val numbers = start.copy(layout = Layout.Standard).press("123")
+        val numbers = start.copy(layout = Layout.Paired).press("123")
         assertEquals(start.draft, numbers.draft)
         assertFalse(numbers.board.enabled("Shift"))
         assertEquals(Draft("A4b", 2), numbers.press("4").press("ABC").draft)
