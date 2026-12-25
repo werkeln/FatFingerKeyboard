@@ -1,0 +1,42 @@
+# Big Keys
+
+Big Keys provides a stacked QWERTY keyboard for Android and a practice pad for comparing two layouts. The keyboard has no internet permission, advertising or saved typing history.
+
+## Use it in other apps
+
+1. Open Android's on-screen keyboard settings. Enable **Big Keys** alongside your usual keyboard.
+2. Tap a text field and choose **Big Keys** in the keyboard picker. The system keyboard always uses Stacked.
+3. To change back, tap **123**, **More**, then **Switch**. Choose your usual keyboard. Android's keyboard picker also works.
+
+Letters show the case that will be typed. Shift overrides it once. The keyboard uses the field type to choose initial capitals and a starting page. Numeric fields open with digits. In chat fields marked Send, **Done** hides the keyboard and leaves sending to the app.
+
+Undo holds one deletion and a short piece of nearby text in memory. It requires Android 12 or newer and an editor that supplies verifiable cursor context. Password, PIN and private fields do not use this feature. The practice pad handles its own undo.
+
+## Try it
+
+- Open **Big Keys**. Tap **Stacked** for two blocks of five keys across. Tap **Standard** for familiar rows. Switching keeps the draft and cursor.
+- Type a short message. Slide to another key before lifting your finger to change the letter. Slide off the keyboard to cancel.
+- Use **123** for numbers and symbols. **More** shows extra symbols. **ABC** returns to letters.
+- Use the arrows to move the cursor. **Delete** removes one character. **Undo** restores the last deletion until you move the cursor or edit again.
+
+The [trial plan](PLAN.md) includes suggested messages and a way to compare the two layouts.
+
+## Build and test
+
+Install JDK 17 and Android Studio. In the SDK Manager, install Android SDK Platform 36, Build Tools 36.0.0 and Platform Tools. Set `JAVA_HOME` to the JDK and `ANDROID_HOME` to the SDK. Add the SDK's `platform-tools` folder to PATH. The wrapper downloads Gradle 9.3.1 and resolves the Kotlin, Compose and JUnit dependencies.
+
+From PowerShell in this directory, run the following commands.
+
+```powershell
+./gradlew compileDebugUnitTestKotlin
+./gradlew testDebugUnitTest --tests "*PracticeTest*"
+./gradlew assembleDebug lintDebug
+./gradlew --stop
+```
+
+For a first installation, enable USB debugging and authorise the computer on the intended phone. Run `adb devices -l` and substitute the correct serial for `SERIAL` below. Back up any existing installation before updating.
+
+```powershell
+adb -s SERIAL install -r app/build/outputs/apk/debug/app-debug.apk
+adb -s SERIAL shell am start -n com.werkeln.fatfingerkeyboard/.MainActivity
+```
