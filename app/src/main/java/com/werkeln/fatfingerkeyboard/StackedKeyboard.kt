@@ -18,7 +18,7 @@ class StackedKeyboard : InputMethodService() {
     private var sensitive = true
     private var raw = false
     private var cursor = -1
-    private var undo: Deletion? = null
+    private var undo: Deletions? = null
 
     override fun onEvaluateFullscreenMode() = false
 
@@ -109,13 +109,11 @@ class StackedKeyboard : InputMethodService() {
             }
             "Delete" -> {
                 undo = delete(input)
-                cursor = undo?.position ?: -1
+                cursor = undo?.expected?.position ?: -1
                 board = board.copy(capital = autoCapital())
             }
             "Undo" -> {
-                val deleted = undo
-                undo = null
-                if (deleted != null && snapshot(input) == deleted.expected) insert(input, deleted.text)
+                undo = undo?.restore(snapshot(input)) { text -> insert(input, text) }
             }
             "↵" -> {
                 undo = null
@@ -128,17 +126,19 @@ class StackedKeyboard : InputMethodService() {
                     else -> input.performEditorAction(action)
                 }
             }
-            else -> insert(input, if (key == "Space") " " else board.label(key))
+            else -> {
+                undo = null
+                insert(input, if (key == "Space") " " else board.label(key))
+            }
         }
         board = board.copy(canUndo = undo != null)
         return board
     }
 
-    private fun insert(input: InputConnection, value: String) {
-        undo = null
+    private fun insert(input: InputConnection, value: String): Boolean {
         if (raw) {
             for (c in value) sendKeyChar(c)
-        } else if (!input.commitText(value, 1)) return
+        } else if (!input.commitText(value, 1)) return false
         if (cursor >= 0) cursor += value.length
         // Avoid a synchronous trip to the editor for every ordinary letter.
         val capital = when {
@@ -148,25 +148,21 @@ class StackedKeyboard : InputMethodService() {
             else -> false
         }
         board = board.copy(capital = capital)
-    }
-
-    // Retain one deletion and a short context only while the same field stays active.
-    private data class Snapshot(val position: Int, val before: String, val after: String)
-    private data class Deletion(val text: String, val expected: Snapshot) {
-        val position get() = expected.position
+        return true
     }
 
     private fun snapshot(input: InputConnection): Snapshot? {
         if (sensitive || Build.VERSION.SDK_INT < 31) return null
-        val context = input.getSurroundingText(64, 12, 0) ?: return null
+        val context = input.getSurroundingText(BEFORE_LIMIT, 12, 0) ?: return null
         val at = context.selectionStart
         if (at != context.selectionEnd || context.offset < 0 || at !in 0..context.text.length) return null
         val text = context.text.toString()
         return Snapshot(context.offset + at, text.take(at), text.drop(at))
     }
 
-    private fun delete(input: InputConnection): Deletion? {
+    private fun delete(input: InputConnection): Deletions? {
         val old = snapshot(input)
+        if (old != null && old.position == 0 && old == undo?.expected) return undo
         if (old == null || old.before.isEmpty()) {
             sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
             return null
@@ -181,8 +177,6 @@ class StackedKeyboard : InputMethodService() {
         val removed = old.before.substring(start)
         if (!input.deleteSurroundingText(removed.length, 0)) return null
         val now = snapshot(input) ?: return null
-        if (now.position != old.position - removed.length || now.after != old.after ||
-            !now.before.endsWith(old.before.take(start))) return null
-        return Deletion(removed, now)
+        return Deletions.record(undo, old, removed, now)
     }
 }

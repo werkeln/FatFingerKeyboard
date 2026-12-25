@@ -51,7 +51,7 @@ Read the upper block as the left hand of a laptop keyboard. The right hand sits 
 
 - **Last letter** — For “See you at fivw”, tap Delete, then E. The result is “See you at five”.
 - **Earlier letter** — For “fivw pm”, tap ← three times to sit just after W. Tap Delete and E. The suffix stays intact.
-- **Deleted too much** — Undo restores the most recent deletion immediately. Clear it after another edit, a cursor move or a field change. Disable it whenever the app's current text or selection cannot be verified.
+- **Deleted too much** — Each tap on Undo restores one character, up to 32 consecutive deletions. Typing new text, moving the cursor or changing fields clears the history. The keyboard checks the cursor and nearby text before each restore.
 - **Reading the cursor** — Show a large practice message with a thick cursor. If the app's own text is too small, trial a magnified line around the cursor above the keys. Check the lost screen space before keeping it.
 
 ## Trial before replacing Gboard
@@ -59,7 +59,7 @@ Read the upper block as the left hand of a laptop keyboard. The right hand sits 
 1. Use a local practice screen. Leave the default keyboard alone. Use invented messages and send nothing.
 2. Start with Gboard. Give each proposed layout a short warm-up. Explain the two blocks once. Let the user type unaided after that.
 3. Try “See you at five”, “I'm on my way.” and “Tea at 4?” on each layout. Swap the order of the two designs on a second pass.
-4. Type the two mistakes above. Ask the user to fix each and recover one accidental deletion. Avoid pointing to the controls.
+4. Type the two mistakes above. Ask the user to fix each and recover three accidental deletions. Avoid pointing to the controls.
 5. Count wrong letters on the first tap, searches that need help and corrections completed unaided. Ask which layout feels easiest. Record counts only.
 
 Prefer stacked QWERTY if it reduces mis-hits, both corrections work unaided and finding letters feels acceptable. Keep conventional QWERTY if moving between blocks makes finding keys harder. If neither improves on Gboard, keep Gboard and revisit the layout before building a system keyboard.
@@ -68,6 +68,6 @@ Prefer stacked QWERTY if it reduces mis-hits, both corrections work unaided and 
 
 1. Check the shared keyboard view in the app and in Stacked mode in another app. Test touch boundaries, cancellation, long presses, Shift, symbols, cursor movement and Undo.
 2. Check the Android [InputMethodService](https://developer.android.com/develop/ui/views/touch-and-input/creating-input-method) with editors that expose different [InputConnection](https://developer.android.com/reference/android/view/inputmethod/InputConnection) features. Check selections and field actions. Test emoji and accented characters as single visible units.
-3. Keep typing offline. Omit internet permission, analytics, saved keystrokes, learning and automatic word replacement. Hold at most one deletion in memory. Disable previews and Undo in password and PIN fields. Never read those fields for corrections.
+3. Keep typing offline. Omit internet permission, analytics, saved keystrokes, learning and automatic word replacement. Hold at most 32 deletions in memory. Disable previews and Undo in password and PIN fields. Never read those fields for corrections.
 4. Check the preferred messaging app, a browser search, a multi-line note, number fields and a dummy password. Check keyboard switching, screen fit, font scaling and the settings shortcut back to Gboard.
 5. Let the user enable the keyboard and practise switching back. Keep Gboard installed. Choose a default only after the phone trial.

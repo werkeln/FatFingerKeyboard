@@ -59,11 +59,11 @@ internal data class Draft(val text: String = "", val cursor: Int = text.length) 
 internal data class Practice(
     val layout: Layout = Layout.Stacked,
     val draft: Draft = Draft(),
-    val undo: Draft? = null,
+    val undo: List<String> = emptyList(),
     val page: Page = Page.Letters,
     val shift: Boolean? = null,
 ) {
-    val board = Board(layout, page, shift ?: draft.sentenceStart, undo != null,
+    val board = Board(layout, page, shift ?: draft.sentenceStart, undo.isNotEmpty(),
         draft.cursor > 0, draft.cursor < draft.text.length)
 
     fun press(key: String): Practice {
@@ -72,11 +72,15 @@ internal data class Practice(
         return when (key) {
             "←", "→" -> copy(
                 draft = draft.copy(cursor = if (key == "←") pos - 1 else pos + 1),
-                undo = null,
+                undo = emptyList(),
                 shift = null,
             )
-            "Undo" -> copy(draft = checkNotNull(undo), undo = null, shift = null)
-            "Delete" -> copy(draft = draft.replace(pos - 1, ""), undo = draft, shift = null)
+            "Undo" -> copy(draft = draft.replace(pos, undo.first()), undo = undo.drop(1), shift = null)
+            "Delete" -> copy(
+                draft = draft.replace(pos - 1, ""),
+                undo = undo.withDeletion(draft.text[pos - 1].toString()),
+                shift = null,
+            )
             "Shift" -> copy(shift = !board.capital)
             "123" -> copy(page = Page.Numbers, shift = null)
             "More" -> copy(page = Page.More)
@@ -87,7 +91,7 @@ internal data class Practice(
                     "↵" -> "\n"
                     else -> board.label(key)
                 }
-                copy(draft = draft.replace(pos, value), undo = null, shift = null)
+                copy(draft = draft.replace(pos, value), undo = emptyList(), shift = null)
             }
         }
     }
