@@ -1,7 +1,6 @@
 package com.werkeln.fatfingerkeyboard
 
 internal enum class Layout(val label: String, val rows: List<String>) {
-    Stacked("Stacked", listOf("QWERT", "ASDFG", "ZXCV'", "YUIOP", "HJKL?", "BNM,.")),
     Paired("Paired", listOf("QWERT", "YUIOP", "ASDFG", "HJKL'", "ZXCVB", "NM,.?")),
     Standard("Standard", listOf("QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM", "'?,.")),
 }
@@ -12,7 +11,7 @@ internal val moreSymbols = listOf("12345", "67890", "[]{}<", ">|~^\u0060", "$€
 internal enum class Page { Letters, Numbers, More }
 
 internal data class Board(
-    val layout: Layout = Layout.Stacked,
+    val layout: Layout = Layout.Paired,
     val page: Page = Page.Letters,
     val capital: Boolean = false,
     val canUndo: Boolean = false,
@@ -58,7 +57,7 @@ internal data class Draft(val text: String = "", val cursor: Int = text.length) 
 }
 
 internal data class Practice(
-    val layout: Layout = Layout.Stacked,
+    val layout: Layout = Layout.Paired,
     val draft: Draft = Draft(),
     val undo: List<String> = emptyList(),
     val page: Page = Page.Letters,

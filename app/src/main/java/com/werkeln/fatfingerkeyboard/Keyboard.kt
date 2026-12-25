@@ -45,7 +45,6 @@ internal class KeyboardView(context: Context, private val press: (String) -> Boa
                 next.rows.forEachIndexed { i, letters ->
                     add(letters.map {
                         Key(it.toString(),
-                            lower = next.layout == Layout.Stacked && i >= 3 && next.page == Page.Letters,
                             rightHalf = paired && i % 2 == 1,
                             narrow = next.layout == Layout.Standard && i < 3 && next.page == Page.Letters)
                     })
@@ -64,7 +63,7 @@ internal class KeyboardView(context: Context, private val press: (String) -> Boa
     private fun spacingBefore(line: Int) = when {
         paired && line >= 5 -> dp(14)
         paired && line >= 3 -> dp(7)
-        !paired && board.layout != Layout.Standard && line >= 4 -> dp(7)
+        board.layout == Layout.Paired && board.page != Page.Letters && line >= 4 -> dp(7)
         else -> 0
     }
 
@@ -163,7 +162,7 @@ internal class KeyboardView(context: Context, private val press: (String) -> Boa
 
     private inner class Key(
         val code: String, val weight: Float = 1f,
-        val lower: Boolean = false, val rightHalf: Boolean = false, val narrow: Boolean = false,
+        val rightHalf: Boolean = false, val narrow: Boolean = false,
     ) : View(context) {
         var x0 = 0
         var y0 = 0
@@ -230,7 +229,6 @@ internal class KeyboardView(context: Context, private val press: (String) -> Boa
                 paired && code in "',.?" -> if (dark) 0xFF654675 else 0xFFF0D8FA
                 rightHalf -> if (dark) 0xFF17436C else 0xFFBFD9FF
                 paired -> if (dark) 0xFF4C596A else 0xFFFFFFFF
-                lower -> if (dark) 0xFF27405E else 0xFFDFEDFF
                 else -> if (dark) 0xFF3A495C else 0xFFFFFFFF
             }.toInt()
             canvas.drawRoundRect(inset, 2 * density, width - inset, height - 2 * density, radius, radius, paint)

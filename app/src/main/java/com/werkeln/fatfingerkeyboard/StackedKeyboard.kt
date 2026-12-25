@@ -10,6 +10,7 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputMethodManager
 
+// Android stores the selected keyboard by component name. Keep this name stable across updates.
 class StackedKeyboard : InputMethodService() {
     private var keyboard: KeyboardView? = null
     private var board = Board(switcher = true)

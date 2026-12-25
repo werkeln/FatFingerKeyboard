@@ -19,8 +19,10 @@ class PracticeTest {
         val rows = Layout.Paired.rows
         assertEquals(listOf("QWERT", "YUIOP", "ASDFG", "HJKL'", "ZXCVB", "NM,.?"), rows)
         assertEquals(Layout.Standard.rows.take(3), rows.chunked(2).map { it.joinToString("").filter(Char::isLetter) })
-        assertEquals(Layout.Stacked, Board().layout)
-        val paired = Practice(layout = Layout.Paired).press("F").press("J").press("?")
+        assertEquals(listOf(Layout.Paired, Layout.Standard), Layout.entries.toList())
+        assertEquals(Layout.Paired, Board(switcher = true).layout)
+        assertEquals(Layout.Paired, Practice().board.layout)
+        val paired = Practice().press("F").press("J").press("?")
         assertEquals("Fj?", paired.draft.text)
         assertEquals(symbols, paired.press("123").board.rows)
         assertEquals(paired, paired.press("123").press("ABC"))
