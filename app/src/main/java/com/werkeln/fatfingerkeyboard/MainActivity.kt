@@ -54,6 +54,7 @@ class MainActivity : ComponentActivity() {
             practice.state = next
             next.board
         }
+        practice.state = practice.state.copy(layout = keyboard.selectedLayout)
         keyboard.show(practice.state.board)
         message.show(practice.state.draft)
 
@@ -63,6 +64,7 @@ class MainActivity : ComponentActivity() {
                 var selected by remember { mutableStateOf(practice.state.layout) }
                 Column {
                     LayoutSwitch(selected, dark) { layout ->
+                        keyboard.selectedLayout = layout
                         practice.state = practice.state.copy(layout = layout, page = Page.Letters)
                         selected = layout
                         keyboard.show(practice.state.board)

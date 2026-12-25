@@ -11,6 +11,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import androidx.core.content.edit
 import kotlin.math.roundToInt
 
 // Alternate brightness across all six rows. The lower half starts on the darker shade.
@@ -21,10 +22,9 @@ internal fun Board.rowColor(row: Int, dark: Boolean, alternateRows: Boolean = tr
         layout == Layout.Paired && alternate -> if (dark) 0xFF17436C else 0xFFBFD9FF
         layout == Layout.Paired -> if (dark) 0xFF4C596A else 0xFFFFFFFF
         !alternateRows && row < 3 -> if (dark) 0xFF3A495C else 0xFFFFFFFF
-        !alternateRows -> if (dark) 0xFF27405E else 0xFFDFEDFF
         row < 3 && alternate -> if (dark) 0xFF123D38 else 0xFF99DFC8
         row < 3 -> if (dark) 0xFF306157 else 0xFFE3FAF1
-        alternate -> if (dark) 0xFF183A61 else 0xFFA9CDFF
+        !alternateRows || alternate -> if (dark) 0xFF183A61 else 0xFFA9CDFF
         else -> if (dark) 0xFF3C6086 else 0xFFE6F1FF
     }
 }
@@ -39,12 +39,16 @@ internal class KeyboardView(context: Context, private val press: (String) -> Boa
     private var lines = emptyList<List<Key>>()
     private val fingers = mutableMapOf<Int, Key?>()
     private val appearance = context.getSharedPreferences("appearance", Context.MODE_PRIVATE)
+    var selectedLayout: Layout
+        get() = Layout.fromSetting(appearance.getString("layout", null))
+        set(value) { appearance.edit { putString("layout", value.name) } }
+
     var alternateRows: Boolean
         get() = appearance.getBoolean("alternateRows", true)
-        set(value) { appearance.edit().putBoolean("alternateRows", value).apply() }
+        set(value) { appearance.edit { putBoolean("alternateRows", value) } }
 
-    private val colorListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
-        refreshColors()
+    private val colorListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == "alternateRows") refreshColors()
     }
 
     init {

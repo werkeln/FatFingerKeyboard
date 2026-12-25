@@ -15,11 +15,12 @@ class PracticeTest {
         assertTrue(symbols.joinToString("").containsAllOf("0123456789@£!"))
     }
 
-    @Test fun turningOffAlternationRestoresTheOriginalHalvesOnlyOnStacked() {
+    @Test fun turningOffAlternationUsesTheDarkerBlueAcrossTheLowerHalfOnlyOnStacked() {
         for (dark in listOf(false, true)) {
             val top = if (dark) 0xFF3A495C else 0xFFFFFFFF
-            val bottom = if (dark) 0xFF27405E else 0xFFDFEDFF
             val board = Board()
+            val bottom = board.rowColor(3, dark, alternateRows = true)
+            assertEquals(if (dark) 0xFF183A61 else 0xFFA9CDFF, bottom)
             val halves = board.rows.indices.map { board.rowColor(it, dark, alternateRows = false) }
             assertEquals(listOf(top, top, top, bottom, bottom, bottom), halves)
             for (other in listOf(Board(layout = Layout.Paired), Board(page = Page.Numbers), Board(page = Page.More))) {
@@ -35,6 +36,16 @@ class PracticeTest {
         assertEquals(Layout.Stacked, Board(switcher = true).layout)
         assertEquals(Layout.Stacked, Practice().board.layout)
         assertEquals(listOf("QWERT", "ASDFG", "ZXCV'", "YUIOP", "HJKL?", "BNM,."), Layout.Stacked.rows)
+    }
+
+    @Test fun savedLayoutRestoresEitherChoiceAndFallsBackToStacked() {
+        for (layout in Layout.entries) {
+            val saved = Layout.fromSetting(layout.name)
+            assertEquals(layout, saved)
+            assertEquals(Practice(layout = saved).board.rows, Board(layout = saved, switcher = true).rows)
+        }
+        assertEquals(Layout.Stacked, Layout.fromSetting(null))
+        assertEquals(Layout.Stacked, Layout.fromSetting("unknown"))
     }
 
     @Test fun stackedAlternatesShadesAndKeepsTheHalvesDistinct() {

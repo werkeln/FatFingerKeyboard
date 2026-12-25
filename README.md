@@ -1,12 +1,13 @@
 # Big Keys
 
-Big Keys provides a stacked QWERTY keyboard for Android and a practice pad for comparing two layouts. The keyboard has no internet permission, advertising or saved typing history.
+Big Keys provides two QWERTY layouts for Android and a practice pad for comparing them. The keyboard has no internet permission, advertising or saved typing history.
 
 ## Use it in other apps
 
 1. Open Android's on-screen keyboard settings. Enable **Big Keys** alongside your usual keyboard.
-2. Tap a text field and choose **Big Keys** in the keyboard picker. The system keyboard uses Stacked.
-3. To change back, tap **123**, **More**, then **Switch**. Choose your usual keyboard. Android's keyboard picker also works.
+2. Tap a text field and choose **Big Keys** in the keyboard picker.
+3. Open **Big Keys** and tap **Stacked** or **Paired**. The tick shows the saved layout. It applies to the practice pad and the next time Big Keys opens in another app.
+4. To change back to another keyboard, tap **123**, **More**, then **Switch**. Choose your usual keyboard. Android's keyboard picker also works.
 
 Letters show the case that will be typed. Shift overrides it once. The keyboard uses the field type to choose initial capitals and a starting page. Numeric fields open with digits. In chat fields marked Send, **Done** hides the keyboard and leaves sending to the app.
 
@@ -16,15 +17,15 @@ The system keyboard keeps deleted characters and a short piece of nearby text in
 
 ## Change Stacked colours
 
-Open **Big Keys** and select **Stacked**. **Alternate row colours** is on by default. Turn it off for one shade per half. In light mode this gives white keys above pale blue keys.
+Open **Big Keys** and select **Stacked**. **Alternate row colours** is on by default. Turn it off for one shade per half. All three lower rows use the darker blue from the alternating palette.
 
-The app saves this choice and applies it to the practice pad and the keyboard in other apps. The **Paired** tab only changes the practice pad.
+The app saves the Stacked colour setting separately. Paired keeps its own colours.
 
 ## Try it
 
-- Open **Big Keys**. The practice pad starts on **Stacked**. The upper rows hold the left half of QWERTY. The lower rows hold the right half.
+- Open **Big Keys**. **Stacked** is the initial default. The upper rows hold the left half of QWERTY. The lower rows hold the right half.
 - Tap **Paired** to read each QWERTY row across two lines. The second line has a blue tint and punctuation has a purple tint.
-- Switching layouts keeps the draft and cursor. It leaves the system keyboard on Stacked.
+- Switching layouts keeps the draft and cursor.
 - Type a short message. Slide to another key before lifting your finger to change the letter. Slide off the keyboard to cancel.
 - Use **123** for numbers and symbols. **More** shows extra symbols. **ABC** returns to letters.
 - Use the arrows to move the cursor. **Delete** removes one character. Each tap on **Undo** restores one character.

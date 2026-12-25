@@ -1,6 +1,6 @@
 # One-tap keyboard for the Doro 8200
 
-Try Stacked QWERTY in the practice pad first. Keep Gboard available throughout. The deciding test is whether the person typing can find letters and fix errors independently.
+Stacked is the initial layout. The tick in Big Keys shows the layout saved for both the practice pad and typing in other apps. The deciding test is whether the person typing can find letters and fix errors independently.
 
 ## What the keyboard needs to do
 
@@ -24,9 +24,9 @@ Stacked leaves about 228 dp above the keys before app controls and any extra ins
 
 ## Stacked QWERTY
 
-The system keyboard and the practice pad open with the left half of QWERTY above the right half. By default, green shades identify the top three rows and blue shades identify the bottom three. The rows alternate between lighter and darker shades across both halves.
+Stacked places the left half of QWERTY above the right half. By default, green shades identify the top three rows and blue shades identify the bottom three. The rows alternate between lighter and darker shades across both halves.
 
-Turn off **Alternate row colours** on the Stacked tab to use one colour for each half. This preference also applies to the keyboard in other apps. Paired keeps its own colours.
+Turn off **Alternate row colours** on the Stacked tab to use one colour for each half. The bottom three rows use the darker blue. This preference also applies to the keyboard in other apps. Paired keeps its own colours.
 
 ```text
    Q      W      E      R      T
@@ -73,7 +73,7 @@ Each pair of lines follows one laptop row. Read the top line first, then the blu
 
 ## Trial before replacing Gboard
 
-1. Use a local practice screen. Leave the default keyboard alone. Use invented messages and send nothing.
+1. Use the practice pad. Remember the ticked layout so you can restore it afterwards. Use invented messages and send nothing.
 2. Start with Gboard. Give each proposed layout a short warm-up. Explain the grouping once. Let the user type unaided after that.
 3. Try “See you at five”, “I'm on my way.” and “Tea at 4?” on each layout. Reverse the order of the layouts on a second pass.
 4. Type the two mistakes above. Ask the user to fix each and recover three accidental deletions. Avoid pointing to the controls.
@@ -83,7 +83,7 @@ Compare how easily the user finds letters on Stacked and Paired. Check whether t
 
 ## Android keyboard checks
 
-1. Check the shared keyboard view in the practice pad and in another app using Stacked. Test touch boundaries, cancellation, long presses, Shift, symbols, cursor movement and Undo.
+1. Select each layout and check that the same layout appears in the practice pad and in another app. Test touch boundaries, cancellation, long presses, Shift, symbols, cursor movement and Undo.
 2. Check the Android [InputMethodService](https://developer.android.com/develop/ui/views/touch-and-input/creating-input-method) with editors that expose different [InputConnection](https://developer.android.com/reference/android/view/inputmethod/InputConnection) features. Check selections and field actions. Test emoji and accented characters as single visible units.
 3. Keep typing offline. Omit internet permission, analytics, saved keystrokes, learning and automatic word replacement. Hold at most 32 deletions in memory. Disable previews and Undo in password and PIN fields. Never read those fields for corrections.
 4. Check the preferred messaging app, a browser search, a multi-line note, number fields and a dummy password. Check keyboard switching, screen fit, font scaling and the settings shortcut back to Gboard.

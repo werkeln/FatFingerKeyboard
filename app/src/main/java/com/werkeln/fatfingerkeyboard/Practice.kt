@@ -2,7 +2,11 @@ package com.werkeln.fatfingerkeyboard
 
 internal enum class Layout(val label: String, val rows: List<String>) {
     Stacked("Stacked", listOf("QWERT", "ASDFG", "ZXCV'", "YUIOP", "HJKL?", "BNM,.")),
-    Paired("Paired", listOf("QWERT", "YUIOP", "ASDFG", "HJKL'", "ZXCVB", "NM,.?")),
+    Paired("Paired", listOf("QWERT", "YUIOP", "ASDFG", "HJKL'", "ZXCVB", "NM,.?"));
+
+    companion object {
+        fun fromSetting(name: String?) = entries.firstOrNull { it.name == name } ?: Stacked
+    }
 }
 
 internal val symbols = listOf("12345", "67890", "+-=/%", "@#£&!", "():;_", "\"*,.?")
