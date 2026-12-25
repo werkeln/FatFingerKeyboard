@@ -106,7 +106,7 @@ private fun LayoutSwitch(current: Layout, dark: Boolean, select: (Layout) -> Uni
         for (layout in Layout.entries) {
             val active = current == layout
             Box(
-                Modifier.weight(1f).fillMaxHeight().padding(3.dp)
+                Modifier.weight(if (layout == Layout.Standard) 1.12f else 1f).fillMaxHeight().padding(3.dp)
                     .clip(RoundedCornerShape(11.dp))
                     .background(if (active) accent else surface)
                     .semantics { selected = active }
@@ -116,7 +116,7 @@ private fun LayoutSwitch(current: Layout, dark: Boolean, select: (Layout) -> Uni
                 Text(
                     (if (active) "✓ " else "") + layout.label,
                     color = if (dark != active) Color.White else Color(0xFF102739),
-                    fontWeight = FontWeight.Bold, fontSize = 17.sp, maxLines = 1,
+                    fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1,
                 )
             }
         }

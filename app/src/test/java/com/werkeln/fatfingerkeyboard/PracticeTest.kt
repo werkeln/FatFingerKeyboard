@@ -6,13 +6,24 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PracticeTest {
-    @Test fun bothLayoutsHaveEveryLetterOnce() {
+    @Test fun allLayoutsHaveEveryLetterOnce() {
         for (layout in Layout.entries) {
             val keys = layout.rows.joinToString("")
             assertEquals(('A'..'Z').toList(), keys.filter(Char::isLetter).toList().sorted())
             assertTrue(keys.containsAllOf("',.?"))
         }
         assertTrue(symbols.joinToString("").containsAllOf("0123456789@£!"))
+    }
+
+    @Test fun pairedWrapsEachQwertyRowIntoTwoFiveKeyRows() {
+        val rows = Layout.Paired.rows
+        assertEquals(listOf("QWERT", "YUIOP", "ASDFG", "HJKL'", "ZXCVB", "NM,.?"), rows)
+        assertEquals(Layout.Standard.rows.take(3), rows.chunked(2).map { it.joinToString("").filter(Char::isLetter) })
+        assertEquals(Layout.Stacked, Board().layout)
+        val paired = Practice(layout = Layout.Paired).press("F").press("J").press("?")
+        assertEquals("Fj?", paired.draft.text)
+        assertEquals(symbols, paired.press("123").board.rows)
+        assertEquals(paired, paired.press("123").press("ABC"))
     }
 
     private fun String.containsAllOf(chars: String) = chars.all { it in this }

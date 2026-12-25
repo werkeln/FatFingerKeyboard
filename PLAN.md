@@ -16,9 +16,10 @@ The Doro runs Android 13 with Gboard. Android reports a 720 × 1560 pixel displa
 | Layout | Letter columns | Tap area per letter | Estimated keyboard height |
 | --- | ---: | ---: | ---: |
 | Stacked QWERTY | 5 | 67.6 × 52 dp | 431 dp |
+| Paired QWERTY | 5 | 67.6 × 52 dp | 438 dp |
 | Familiar QWERTY | Up to 10 | 33.8 × 64 dp | 392 dp |
 
-These are design calculations using the full width. Tappable cells meet at their edges. The visible key faces sit inside them. Android [recommends at least 48 × 48 dp](https://support.google.com/accessibility/android/answer/7101858?hl=en) per target. Only the stacked letter cells meet both dimensions here.
+These are design calculations using the full width. Tappable cells meet at their edges. The visible key faces sit inside them. Android [recommends at least 48 × 48 dp](https://support.google.com/accessibility/android/answer/7101858?hl=en) per target. Both five-column layouts meet those dimensions here.
 
 Stacking leaves about 228 dp above the keys before app controls and any extra insets. Check the actual space in each app. Keep the current line and the app's send button visible.
 
@@ -47,6 +48,23 @@ Read the upper block as the left hand of a laptop keyboard. The right hand sits 
 - Keep 123, ABC, Space and the editing controls in consistent places. Include digits, common symbols, @ and £. Give numeric fields a number pad.
 - Leave sending to the app in chat fields. Keep Delete well away from any action that submits text.
 
+## Paired QWERTY
+
+Each pair of lines follows one laptop row. Read the top line first, then the blue line below it.
+
+```text
+   Q      W      E      R      T
+   Y      U      I      O      P
+
+   A      S      D      F      G
+   H      J      K      L      '
+
+   Z      X      C      V      B
+   N      M      ,      .      ?
+```
+
+Gaps separate the pairs. Teal outlines mark F and J in either case. Punctuation has a purple tint. The practice pad lets the user compare this layout with Stacked and Standard without changing the system keyboard.
+
 ## Fixing a mistake
 
 - **Last letter** — For “See you at fivw”, tap Delete, then E. The result is “See you at five”.
@@ -57,12 +75,12 @@ Read the upper block as the left hand of a laptop keyboard. The right hand sits 
 ## Trial before replacing Gboard
 
 1. Use a local practice screen. Leave the default keyboard alone. Use invented messages and send nothing.
-2. Start with Gboard. Give each proposed layout a short warm-up. Explain the two blocks once. Let the user type unaided after that.
-3. Try “See you at five”, “I'm on my way.” and “Tea at 4?” on each layout. Swap the order of the two designs on a second pass.
+2. Start with Gboard. Give each proposed layout a short warm-up. Explain the grouping once. Let the user type unaided after that.
+3. Try “See you at five”, “I'm on my way.” and “Tea at 4?” on each layout. Reverse the order of the layouts on a second pass.
 4. Type the two mistakes above. Ask the user to fix each and recover three accidental deletions. Avoid pointing to the controls.
 5. Count wrong letters on the first tap, searches that need help and corrections completed unaided. Ask which layout feels easiest. Record counts only.
 
-Prefer stacked QWERTY if it reduces mis-hits, both corrections work unaided and finding letters feels acceptable. Keep conventional QWERTY if moving between blocks makes finding keys harder. If neither improves on Gboard, keep Gboard and revisit the layout before building a system keyboard.
+Compare Paired and Stacked for how easily the user finds letters at the same key width. Check whether the user makes fewer mistakes and can correct both examples unaided. Keep Gboard available throughout.
 
 ## Android keyboard checks
 

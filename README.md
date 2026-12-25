@@ -1,6 +1,6 @@
 # Big Keys
 
-Big Keys provides a stacked QWERTY keyboard for Android and a practice pad for comparing two layouts. The keyboard has no internet permission, advertising or saved typing history.
+Big Keys provides a stacked QWERTY keyboard for Android and a practice pad for comparing three layouts. The keyboard has no internet permission, advertising or saved typing history.
 
 ## Use it in other apps
 
@@ -16,7 +16,9 @@ The system keyboard keeps deleted characters and a short piece of nearby text in
 
 ## Try it
 
-- Open **Big Keys**. Tap **Stacked** for two blocks of five keys across. Tap **Standard** for familiar rows. Switching keeps the draft and cursor.
+- Open **Big Keys**. Tap **Stacked** for two blocks of five keys across. Tap **Standard** for familiar rows.
+- Tap **Paired** to read each QWERTY row across two lines. The second line has a blue tint. F and J have teal outlines and punctuation has a separate colour.
+- Switching layouts keeps the draft and cursor. It leaves the system keyboard on Stacked.
 - Type a short message. Slide to another key before lifting your finger to change the letter. Slide off the keyboard to cancel.
 - Use **123** for numbers and symbols. **More** shows extra symbols. **ABC** returns to letters.
 - Use the arrows to move the cursor. **Delete** removes one character. Each tap on **Undo** restores one character.
