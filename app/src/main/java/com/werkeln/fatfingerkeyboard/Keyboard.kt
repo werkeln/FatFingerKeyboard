@@ -12,6 +12,20 @@ import android.view.ViewGroup
 import android.widget.Button
 import kotlin.math.roundToInt
 
+// Alternate brightness across all six rows. The lower half starts on the darker shade.
+internal fun Board.rowColor(row: Int, dark: Boolean): Long {
+    val alternate = row % 2 == 1
+    return when {
+        page != Page.Letters -> if (dark) 0xFF3A495C else 0xFFFFFFFF
+        layout == Layout.Paired && alternate -> if (dark) 0xFF17436C else 0xFFBFD9FF
+        layout == Layout.Paired -> if (dark) 0xFF4C596A else 0xFFFFFFFF
+        row < 3 && alternate -> if (dark) 0xFF123D38 else 0xFF99DFC8
+        row < 3 -> if (dark) 0xFF306157 else 0xFFE3FAF1
+        alternate -> if (dark) 0xFF183A61 else 0xFFA9CDFF
+        else -> if (dark) 0xFF3C6086 else 0xFFE6F1FF
+    }
+}
+
 // Both the app and the input method keep the same key views between presses.
 // Only a layout or symbol page switch changes the geometry.
 internal class KeyboardView(context: Context, private val press: (String) -> Board) : ViewGroup(context) {
@@ -43,8 +57,8 @@ internal class KeyboardView(context: Context, private val press: (String) -> Boa
             lines = buildList {
                 add(listOf(Key("←"), Key("→"), Key("Undo", 1.35f), Key("Delete", 1.65f)))
                 next.rows.forEachIndexed { i, letters ->
-                    val rightHalf = next.page == Page.Letters && if (paired) i % 2 == 1 else i >= 3
-                    add(letters.map { Key(it.toString(), rightHalf = rightHalf) })
+                    val color = next.rowColor(i, dark)
+                    add(letters.map { Key(it.toString(), rowColor = color) })
                 }
                 add(listOf(Key(toggle, 1.14f), Key(mode, 1.24f), Key("Space", 2f), Key("↵")))
             }
@@ -157,7 +171,7 @@ internal class KeyboardView(context: Context, private val press: (String) -> Boa
 
     private inner class Key(
         val code: String, val weight: Float = 1f,
-        val rightHalf: Boolean = false,
+        val rowColor: Long = 0,
     ) : View(context) {
         var x0 = 0
         var y0 = 0
@@ -218,10 +232,7 @@ internal class KeyboardView(context: Context, private val press: (String) -> Boa
                 code == "Delete" -> if (dark) 0xFF854710 else 0xFFFFD99C
                 code.length > 1 || code in "←→↵" -> if (dark) 0xFF185377 else 0xFFACE2FA
                 paired && code in "',.?" -> if (dark) 0xFF654675 else 0xFFF0D8FA
-                paired && rightHalf -> if (dark) 0xFF17436C else 0xFFBFD9FF
-                paired -> if (dark) 0xFF4C596A else 0xFFFFFFFF
-                rightHalf -> if (dark) 0xFF27405E else 0xFFDFEDFF
-                else -> if (dark) 0xFF3A495C else 0xFFFFFFFF
+                else -> rowColor
             }.toInt()
             canvas.drawRoundRect(inset, inset, width - inset, height - inset, radius, radius, paint)
             paint.color = if (dark != active) 0xFFFFFFFF.toInt() else 0xFF0B1927.toInt()

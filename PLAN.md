@@ -24,7 +24,7 @@ Stacked leaves about 228 dp above the keys before app controls and any extra ins
 
 ## Stacked QWERTY
 
-The system keyboard and the practice pad open with the left half of QWERTY above the right half.
+The system keyboard and the practice pad open with the left half of QWERTY above the right half. Green shades identify the top three rows and blue shades identify the bottom three. The rows alternate between lighter and darker shades across both halves.
 
 ```text
    Q      W      E      R      T

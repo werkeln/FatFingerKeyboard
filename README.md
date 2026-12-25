@@ -16,7 +16,7 @@ The system keyboard keeps deleted characters and a short piece of nearby text in
 
 ## Try it
 
-- Open **Big Keys**. The practice pad starts on **Stacked**. The left half of QWERTY sits above the right half.
+- Open **Big Keys**. The practice pad starts on **Stacked**. The green upper rows hold the left half of QWERTY. The blue lower rows hold the right half. Light and dark shades alternate across all six rows.
 - Tap **Paired** to read each QWERTY row across two lines. The second line has a blue tint and punctuation has a purple tint.
 - Switching layouts keeps the draft and cursor. It leaves the system keyboard on Stacked.
 - Type a short message. Slide to another key before lifting your finger to change the letter. Slide off the keyboard to cancel.

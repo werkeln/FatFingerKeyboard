@@ -22,6 +22,22 @@ class PracticeTest {
         assertEquals(listOf("QWERT", "ASDFG", "ZXCV'", "YUIOP", "HJKL?", "BNM,."), Layout.Stacked.rows)
     }
 
+    @Test fun stackedAlternatesShadesAndKeepsTheHalvesDistinct() {
+        for (dark in listOf(false, true)) {
+            val board = Board()
+            val colors = board.rows.indices.map { board.rowColor(it, dark) }
+            assertEquals(4, colors.distinct().size)
+            assertEquals(colors[0], colors[2])
+            assertEquals(colors[3], colors[5])
+            val paired = board.copy(layout = Layout.Paired)
+            val pair = listOf(paired.rowColor(0, dark), paired.rowColor(1, dark))
+            assertEquals(2, pair.distinct().size)
+            assertEquals(pair + pair + pair, paired.rows.indices.map { paired.rowColor(it, dark) })
+            val numbers = board.copy(page = Page.Numbers)
+            assertEquals(1, numbers.rows.indices.map { numbers.rowColor(it, dark) }.distinct().size)
+        }
+    }
+
     @Test fun pairedWrapsEachQwertyRowIntoTwoFiveKeyRows() {
         val rows = Layout.Paired.rows
         assertEquals(listOf("QWERT", "YUIOP", "ASDFG", "HJKL'", "ZXCVB", "NM,.?"), rows)
