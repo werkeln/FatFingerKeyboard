@@ -17,6 +17,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -54,14 +57,41 @@ class MainActivity : ComponentActivity() {
         keyboard.show(practice.state.board)
         message.show(practice.state.draft)
 
-        // Only the layout switch needs Compose. Typing updates the two native views directly.
+        // Only the header needs Compose. Typing updates the two native views directly.
         val header = ComposeView(this).apply {
             setContent {
                 var selected by remember { mutableStateOf(practice.state.layout) }
-                LayoutSwitch(selected, dark) { layout ->
-                    practice.state = practice.state.copy(layout = layout, page = Page.Letters)
-                    selected = layout
-                    keyboard.show(practice.state.board)
+                Column {
+                    LayoutSwitch(selected, dark) { layout ->
+                        practice.state = practice.state.copy(layout = layout, page = Page.Letters)
+                        selected = layout
+                        keyboard.show(practice.state.board)
+                    }
+                    if (selected == Layout.Stacked) {
+                        var alternate by remember { mutableStateOf(keyboard.alternateRows) }
+                        Row(
+                            Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                                .toggleable(alternate, role = Role.Switch) {
+                                    alternate = it
+                                    keyboard.alternateRows = it
+                                }
+                                .padding(horizontal = 16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                "Alternate row colours", modifier = Modifier.weight(1f),
+                                color = if (dark) Color.White else Color(0xFF102739),
+                                fontSize = 16.sp, fontWeight = FontWeight.Medium,
+                            )
+                            Switch(
+                                checked = alternate, onCheckedChange = null,
+                                colors = SwitchDefaults.colors(
+                                    checkedTrackColor = Color(0xFF005D80),
+                                    checkedThumbColor = Color.White,
+                                ),
+                            )
+                        }
+                    }
                 }
             }
         }

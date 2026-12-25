@@ -1,6 +1,7 @@
 package com.werkeln.fatfingerkeyboard
 
 import android.content.Context
+import android.content.SharedPreferences
 import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -13,12 +14,14 @@ import android.widget.Button
 import kotlin.math.roundToInt
 
 // Alternate brightness across all six rows. The lower half starts on the darker shade.
-internal fun Board.rowColor(row: Int, dark: Boolean): Long {
+internal fun Board.rowColor(row: Int, dark: Boolean, alternateRows: Boolean = true): Long {
     val alternate = row % 2 == 1
     return when {
         page != Page.Letters -> if (dark) 0xFF3A495C else 0xFFFFFFFF
         layout == Layout.Paired && alternate -> if (dark) 0xFF17436C else 0xFFBFD9FF
         layout == Layout.Paired -> if (dark) 0xFF4C596A else 0xFFFFFFFF
+        !alternateRows && row < 3 -> if (dark) 0xFF3A495C else 0xFFFFFFFF
+        !alternateRows -> if (dark) 0xFF27405E else 0xFFDFEDFF
         row < 3 && alternate -> if (dark) 0xFF123D38 else 0xFF99DFC8
         row < 3 -> if (dark) 0xFF306157 else 0xFFE3FAF1
         alternate -> if (dark) 0xFF183A61 else 0xFFA9CDFF
@@ -35,6 +38,14 @@ internal class KeyboardView(context: Context, private val press: (String) -> Boa
     private lateinit var board: Board
     private var lines = emptyList<List<Key>>()
     private val fingers = mutableMapOf<Int, Key?>()
+    private val appearance = context.getSharedPreferences("appearance", Context.MODE_PRIVATE)
+    var alternateRows: Boolean
+        get() = appearance.getBoolean("alternateRows", true)
+        set(value) { appearance.edit().putBoolean("alternateRows", value).apply() }
+
+    private val colorListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+        refreshColors()
+    }
 
     init {
         setBackgroundColor(0xFF132839.toInt())
@@ -57,7 +68,7 @@ internal class KeyboardView(context: Context, private val press: (String) -> Boa
             lines = buildList {
                 add(listOf(Key("←"), Key("→"), Key("Undo", 1.35f), Key("Delete", 1.65f)))
                 next.rows.forEachIndexed { i, letters ->
-                    val color = next.rowColor(i, dark)
+                    val color = next.rowColor(i, dark, alternateRows)
                     add(letters.map { Key(it.toString(), rowColor = color) })
                 }
                 add(listOf(Key(toggle, 1.14f), Key(mode, 1.24f), Key("Space", 2f), Key("↵")))
@@ -124,7 +135,29 @@ internal class KeyboardView(context: Context, private val press: (String) -> Boa
         fingers.clear()
     }
 
+    // The input method can reuse a hidden view after the practice pad changes the setting.
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        appearance.registerOnSharedPreferenceChangeListener(colorListener)
+        refreshColors()
+    }
+
+    private fun refreshColors() {
+        if (!::board.isInitialized || board.layout != Layout.Stacked || board.page != Page.Letters) return
+        val alternate = alternateRows
+        board.rows.indices.forEach { row ->
+            val color = board.rowColor(row, dark, alternate)
+            for (key in lines[row + 1]) {
+                if (key.rowColor != color) {
+                    key.rowColor = color
+                    key.invalidate()
+                }
+            }
+        }
+    }
+
     override fun onDetachedFromWindow() {
+        appearance.unregisterOnSharedPreferenceChangeListener(colorListener)
         cancelTouches()
         super.onDetachedFromWindow()
     }
@@ -171,7 +204,7 @@ internal class KeyboardView(context: Context, private val press: (String) -> Boa
 
     private inner class Key(
         val code: String, val weight: Float = 1f,
-        val rowColor: Long = 0,
+        var rowColor: Long = 0,
     ) : View(context) {
         var x0 = 0
         var y0 = 0

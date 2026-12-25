@@ -24,7 +24,9 @@ Stacked leaves about 228 dp above the keys before app controls and any extra ins
 
 ## Stacked QWERTY
 
-The system keyboard and the practice pad open with the left half of QWERTY above the right half. Green shades identify the top three rows and blue shades identify the bottom three. The rows alternate between lighter and darker shades across both halves.
+The system keyboard and the practice pad open with the left half of QWERTY above the right half. By default, green shades identify the top three rows and blue shades identify the bottom three. The rows alternate between lighter and darker shades across both halves.
+
+Turn off **Alternate row colours** on the Stacked tab to use one colour for each half. This preference also applies to the keyboard in other apps. Paired keeps its own colours.
 
 ```text
    Q      W      E      R      T

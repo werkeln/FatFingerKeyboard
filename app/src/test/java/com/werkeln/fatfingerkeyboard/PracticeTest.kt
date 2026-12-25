@@ -15,6 +15,21 @@ class PracticeTest {
         assertTrue(symbols.joinToString("").containsAllOf("0123456789@£!"))
     }
 
+    @Test fun turningOffAlternationRestoresTheOriginalHalvesOnlyOnStacked() {
+        for (dark in listOf(false, true)) {
+            val top = if (dark) 0xFF3A495C else 0xFFFFFFFF
+            val bottom = if (dark) 0xFF27405E else 0xFFDFEDFF
+            val board = Board()
+            val halves = board.rows.indices.map { board.rowColor(it, dark, alternateRows = false) }
+            assertEquals(listOf(top, top, top, bottom, bottom, bottom), halves)
+            for (other in listOf(Board(layout = Layout.Paired), Board(page = Page.Numbers), Board(page = Page.More))) {
+                for (row in other.rows.indices) {
+                    assertEquals(other.rowColor(row, dark, true), other.rowColor(row, dark, false))
+                }
+            }
+        }
+    }
+
     @Test fun stackedIsTheSystemAndPracticeDefault() {
         assertEquals(listOf(Layout.Stacked, Layout.Paired), Layout.entries.toList())
         assertEquals(Layout.Stacked, Board(switcher = true).layout)

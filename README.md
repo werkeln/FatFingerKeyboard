@@ -14,9 +14,15 @@ Tap **Undo** once per character to restore up to 32 consecutive deletions. For e
 
 The system keyboard keeps deleted characters and a short piece of nearby text in memory. It clears them when the keyboard closes or the field changes. Undo requires Android 12 or newer and an editor that supplies verifiable cursor context. It is unavailable in password, PIN and private fields. The practice pad handles its own undo.
 
+## Change Stacked colours
+
+Open **Big Keys** and select **Stacked**. **Alternate row colours** is on by default. Turn it off for one shade per half. In light mode this gives white keys above pale blue keys.
+
+The app saves this choice and applies it to the practice pad and the keyboard in other apps. The **Paired** tab only changes the practice pad.
+
 ## Try it
 
-- Open **Big Keys**. The practice pad starts on **Stacked**. The green upper rows hold the left half of QWERTY. The blue lower rows hold the right half. Light and dark shades alternate across all six rows.
+- Open **Big Keys**. The practice pad starts on **Stacked**. The upper rows hold the left half of QWERTY. The lower rows hold the right half.
 - Tap **Paired** to read each QWERTY row across two lines. The second line has a blue tint and punctuation has a purple tint.
 - Switching layouts keeps the draft and cursor. It leaves the system keyboard on Stacked.
 - Type a short message. Slide to another key before lifting your finger to change the letter. Slide off the keyboard to cancel.
