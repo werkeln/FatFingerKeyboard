@@ -10,14 +10,16 @@ Big Keys provides a stacked QWERTY keyboard for Android and a practice pad for c
 
 Letters show the case that will be typed. Shift overrides it once. The keyboard uses the field type to choose initial capitals and a starting page. Numeric fields open with digits. In chat fields marked Send, **Done** hides the keyboard and leaves sending to the app.
 
-Undo holds one deletion and a short piece of nearby text in memory. It requires Android 12 or newer and an editor that supplies verifiable cursor context. Password, PIN and private fields do not use this feature. The practice pad handles its own undo.
+Tap **Undo** once per character to restore up to 32 consecutive deletions. For example, deleting **t**, **a**, then **c** from “cat” leaves an empty field. Three taps on **Undo** restore “c”, “ca”, then “cat”. Typing new text or moving the cursor clears the history.
+
+The system keyboard keeps deleted characters and a short piece of nearby text in memory. It clears them when the keyboard closes or the field changes. Undo requires Android 12 or newer and an editor that supplies verifiable cursor context. It is unavailable in password, PIN and private fields. The practice pad handles its own undo.
 
 ## Try it
 
 - Open **Big Keys**. Tap **Stacked** for two blocks of five keys across. Tap **Standard** for familiar rows. Switching keeps the draft and cursor.
 - Type a short message. Slide to another key before lifting your finger to change the letter. Slide off the keyboard to cancel.
 - Use **123** for numbers and symbols. **More** shows extra symbols. **ABC** returns to letters.
-- Use the arrows to move the cursor. **Delete** removes one character. **Undo** restores the last deletion until you move the cursor or edit again.
+- Use the arrows to move the cursor. **Delete** removes one character. Each tap on **Undo** restores one character.
 
 The [trial plan](PLAN.md) includes suggested messages and a way to compare the two layouts.
 

@@ -25,13 +25,62 @@ class PracticeTest {
         assertFalse(state.board.enabled("Undo"))
     }
 
-    @Test fun undoRestoresOnlyLastDeletion() {
+    @Test fun undoRestoresOneCharacterPerTap() {
         val example = Practice(draft = Draft("See you at fivw"))
         val deleted = example.press("Delete")
         assertEquals(example.draft, deleted.press("Undo").draft)
         assertEquals(deleted.draft, deleted.press("Delete").press("Undo").draft)
+        assertEquals(example.draft, deleted.press("Delete").press("Undo").press("Undo").draft)
         assertFalse(deleted.press("←").board.enabled("Undo"))
         assertFalse(deleted.press("Undo").board.enabled("Undo"))
+    }
+
+    @Test fun undoPreservesSuffixAndClearsOnTypingOrMoving() {
+        val original = Practice(draft = Draft("Tea time", 3))
+        val empty = original.press("Delete").press("Delete").press("Delete").press("Delete")
+        assertEquals(Draft(" time", 0), empty.draft)
+        val first = empty.press("Undo")
+        assertEquals(Draft("T time", 1), first.draft)
+        assertEquals(original, first.press("Undo").press("Undo"))
+        assertFalse(first.press("→").board.enabled("Undo"))
+        assertFalse(first.press("Space").board.enabled("Undo"))
+        assertEquals(original, first.press("Delete").press("Undo").press("Undo").press("Undo"))
+    }
+
+    @Test fun historyKeepsOnlyTheMostRecentDeletions() {
+        val text = "x".repeat(UNDO_LIMIT) + "last"
+        var state = Practice(draft = Draft(text))
+        repeat(text.length) { state = state.press("Delete") }
+        repeat(UNDO_LIMIT + 1) { state = state.press("Undo") }
+        assertEquals(text.take(UNDO_LIMIT), state.draft.text)
+        assertFalse(state.board.canUndo)
+    }
+
+    @Test fun editorUndoRechecksContextAndRestoresWholeCharacters() {
+        val prefix = "w".repeat(BEFORE_LIMIT)
+        fun at(tail: String) = Snapshot(prefix.length + tail.length, (prefix + tail).takeLast(BEFORE_LIMIT), " end")
+        val emoji = "👋🏽"
+        val one = Deletions.record(null, at(emoji + "a"), "a", at(emoji))
+        val two = checkNotNull(Deletions.record(one, at(emoji), emoji, at("")))
+        val restored = mutableListOf<String>()
+        val last = checkNotNull(two.restore(at(""), restored::add))
+        assertEquals(at(emoji), last.expected)
+        assertEquals(null, last.restore(at(emoji), restored::add))
+        assertEquals(listOf(emoji, "a"), restored)
+        assertEquals(null, two.restore(at("")) { false })
+        assertEquals(null, two.restore(null) { error("Missing context") })
+        assertEquals(null, two.restore(at("").copy(after = "changed")) { error("Stale suffix") })
+        assertEquals(null, two.restore(at("").copy(position = 2)) { error("Stale cursor") })
+    }
+
+    @Test fun unrelatedDeletionStartsFreshHistory() {
+        val one = Deletions.record(null, Snapshot(2, "ab", ""), "b", Snapshot(1, "a", ""))
+        val now = Snapshot(0, "", "")
+        val next = checkNotNull(Deletions.record(one, Snapshot(1, "c", ""), "c", now))
+        val restored = mutableListOf<String>()
+        assertEquals(null, next.restore(now, restored::add))
+        assertEquals(listOf("c"), restored)
+        assertEquals(null, Deletions.record(one, Snapshot(1, "c", ""), "c", now.copy(after = "x")))
     }
 
     @Test fun staysInsideDraftAndUsesOneShotShift() {
