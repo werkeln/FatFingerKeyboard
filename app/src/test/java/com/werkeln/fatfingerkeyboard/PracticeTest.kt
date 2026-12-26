@@ -6,13 +6,71 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PracticeTest {
-    @Test fun bothLayoutsHaveEveryLetterOnce() {
+    @Test fun allLayoutsHaveEveryLetterOnce() {
         for (layout in Layout.entries) {
             val keys = layout.rows.joinToString("")
             assertEquals(('A'..'Z').toList(), keys.filter(Char::isLetter).toList().sorted())
             assertTrue(keys.containsAllOf("',.?"))
         }
         assertTrue(symbols.joinToString("").containsAllOf("0123456789@£!"))
+    }
+
+    @Test fun turningOffAlternationUsesTheDarkerBlueAcrossTheLowerHalfOnlyOnStacked() {
+        for (dark in listOf(false, true)) {
+            val top = if (dark) 0xFF3A495C else 0xFFFFFFFF
+            val board = Board()
+            val bottom = board.rowColor(3, dark, alternateRows = true)
+            assertEquals(if (dark) 0xFF183A61 else 0xFFA9CDFF, bottom)
+            val halves = board.rows.indices.map { board.rowColor(it, dark, alternateRows = false) }
+            assertEquals(listOf(top, top, top, bottom, bottom, bottom), halves)
+            for (other in listOf(Board(layout = Layout.Paired), Board(page = Page.Numbers), Board(page = Page.More))) {
+                for (row in other.rows.indices) {
+                    assertEquals(other.rowColor(row, dark, true), other.rowColor(row, dark, false))
+                }
+            }
+        }
+    }
+
+    @Test fun stackedIsTheSystemAndPracticeDefault() {
+        assertEquals(listOf(Layout.Stacked, Layout.Paired), Layout.entries.toList())
+        assertEquals(Layout.Stacked, Board(switcher = true).layout)
+        assertEquals(Layout.Stacked, Practice().board.layout)
+        assertEquals(listOf("QWERT", "ASDFG", "ZXCV'", "YUIOP", "HJKL?", "BNM,."), Layout.Stacked.rows)
+    }
+
+    @Test fun savedLayoutRestoresEitherChoiceAndFallsBackToStacked() {
+        for (layout in Layout.entries) {
+            val saved = Layout.fromSetting(layout.name)
+            assertEquals(layout, saved)
+            assertEquals(Practice(layout = saved).board.rows, Board(layout = saved, switcher = true).rows)
+        }
+        assertEquals(Layout.Stacked, Layout.fromSetting(null))
+        assertEquals(Layout.Stacked, Layout.fromSetting("unknown"))
+    }
+
+    @Test fun stackedAlternatesShadesAndKeepsTheHalvesDistinct() {
+        for (dark in listOf(false, true)) {
+            val board = Board()
+            val colors = board.rows.indices.map { board.rowColor(it, dark) }
+            assertEquals(4, colors.distinct().size)
+            assertEquals(colors[0], colors[2])
+            assertEquals(colors[3], colors[5])
+            val paired = board.copy(layout = Layout.Paired)
+            val pair = listOf(paired.rowColor(0, dark), paired.rowColor(1, dark))
+            assertEquals(2, pair.distinct().size)
+            assertEquals(pair + pair + pair, paired.rows.indices.map { paired.rowColor(it, dark) })
+            val numbers = board.copy(page = Page.Numbers)
+            assertEquals(1, numbers.rows.indices.map { numbers.rowColor(it, dark) }.distinct().size)
+        }
+    }
+
+    @Test fun pairedWrapsEachQwertyRowIntoTwoFiveKeyRows() {
+        val rows = Layout.Paired.rows
+        assertEquals(listOf("QWERT", "YUIOP", "ASDFG", "HJKL'", "ZXCVB", "NM,.?"), rows)
+        val paired = Practice(layout = Layout.Paired).press("F").press("J").press("?")
+        assertEquals("Fj?", paired.draft.text)
+        assertEquals(symbols, paired.press("123").board.rows)
+        assertEquals(paired, paired.press("123").press("ABC"))
     }
 
     private fun String.containsAllOf(chars: String) = chars.all { it in this }
@@ -95,7 +153,7 @@ class PracticeTest {
 
     @Test fun switchesKeepDraftAndCursor() {
         val start = Practice().press("A").press("B").press("←")
-        val numbers = start.copy(layout = Layout.Standard).press("123")
+        val numbers = start.copy(layout = Layout.Paired).press("123")
         assertEquals(start.draft, numbers.draft)
         assertFalse(numbers.board.enabled("Shift"))
         assertEquals(Draft("A4b", 2), numbers.press("4").press("ABC").draft)

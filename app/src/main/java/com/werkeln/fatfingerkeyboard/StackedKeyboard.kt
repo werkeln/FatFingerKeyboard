@@ -24,7 +24,16 @@ class StackedKeyboard : InputMethodService() {
 
     override fun onCreateInputView(): View = KeyboardView(this, ::press).also {
         keyboard = it
+        board = board.copy(layout = it.selectedLayout)
         it.show(board)
+    }
+
+    // Android can reopen an existing editor after the user switches layouts in Big Keys.
+    override fun onStartInputView(info: EditorInfo, restarting: Boolean) {
+        super.onStartInputView(info, restarting)
+        val view = keyboard ?: return
+        board = board.copy(layout = view.selectedLayout)
+        view.show(board)
     }
 
     override fun onStartInput(info: EditorInfo, restarting: Boolean) {
@@ -60,6 +69,7 @@ class StackedKeyboard : InputMethodService() {
         }
         cursor = minOf(info.initialSelStart, info.initialSelEnd)
         board = Board(
+            layout = keyboard?.selectedLayout ?: Layout.Stacked,
             page = if (numeric) Page.Numbers else Page.Letters,
             capital = capsMode != 0 && (cursor == 0 || info.initialCapsMode and capsMode != 0),
             enter = enter, switcher = true,

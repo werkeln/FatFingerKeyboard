@@ -1,6 +1,6 @@
 # One-tap keyboard for the Doro 8200
 
-Try stacked QWERTY in a practice screen first. Keep Gboard available throughout. The deciding test is whether the person typing can find letters and fix errors independently.
+Stacked is the initial layout. The tick in Big Keys shows the layout saved for both the practice pad and typing in other apps. The deciding test is whether the person typing can find letters and fix errors independently.
 
 ## What the keyboard needs to do
 
@@ -16,19 +16,19 @@ The Doro runs Android 13 with Gboard. Android reports a 720 × 1560 pixel displa
 | Layout | Letter columns | Tap area per letter | Estimated keyboard height |
 | --- | ---: | ---: | ---: |
 | Stacked QWERTY | 5 | 67.6 × 52 dp | 431 dp |
-| Familiar QWERTY | Up to 10 | 33.8 × 64 dp | 392 dp |
+| Paired QWERTY | 5 | 67.6 × 52 dp | 438 dp |
 
-These are design calculations using the full width. Tappable cells meet at their edges. The visible key faces sit inside them. Android [recommends at least 48 × 48 dp](https://support.google.com/accessibility/android/answer/7101858?hl=en) per target. Only the stacked letter cells meet both dimensions here.
+These are design calculations using the full width. Tappable cells meet at their edges. The visible key faces sit inside them. Android [recommends at least 48 × 48 dp](https://support.google.com/accessibility/android/answer/7101858?hl=en) per target. Both layouts meet those dimensions here.
 
-Stacking leaves about 228 dp above the keys before app controls and any extra insets. Check the actual space in each app. Keep the current line and the app's send button visible.
+Stacked leaves about 228 dp above the keys before app controls and any extra insets. Paired leaves about 221 dp. Check the actual space in each app. Keep the current line and the app's send button visible.
 
-## First layout to try
+## Stacked QWERTY
 
-Read the upper block as the left hand of a laptop keyboard. The right hand sits below it.
+Stacked places the left half of QWERTY above the right half. By default, green shades identify the top three rows and blue shades identify the bottom three. The rows alternate between lighter and darker shades across both halves.
+
+Turn off **Alternate row colours** on the Stacked tab to use one colour for each half. The bottom three rows use the darker blue. This preference also applies to the keyboard in other apps. Paired keeps its own colours.
 
 ```text
-   ←      →      Undo     Delete
-
    Q      W      E      R      T
    A      S      D      F      G
    Z      X      C      V      '
@@ -36,11 +36,28 @@ Read the upper block as the left hand of a laptop keyboard. The right hand sits 
    Y      U      I      O      P
    H      J      K      L      ?
    B      N      M      ,      .
+```
+
+## Paired QWERTY
+
+Each pair of lines follows one laptop row. Read the top line first, then the blue line below it.
+
+```text
+   ←      →      Undo     Delete
+
+   Q      W      E      R      T
+   Y      U      I      O      P
+
+   A      S      D      F      G
+   H      J      K      L      '
+
+   Z      X      C      V      B
+   N      M      ,      .      ?
 
   123    Shift      Space      ↵
 ```
 
-- Use a wider gap and a subtle tint to distinguish the two blocks. Keep every letter in a fixed position.
+- Gaps separate the pairs. Punctuation has a purple tint.
 - Start with bold 25 sp letters, about 29 dp at the current font scale. Check actual rendering on the phone. Use clear boundaries and strong contrast in both themes.
 - Show each letter in the case it will type. Highlight Shift when uppercase is active. Start sentences with a capital in ordinary prose.
 - Highlight the pressed key immediately. Commit once on release. Allow a slide to the intended key before release. Cancel if the finger leaves the board. No timed gestures or repeat on hold.
@@ -56,17 +73,17 @@ Read the upper block as the left hand of a laptop keyboard. The right hand sits 
 
 ## Trial before replacing Gboard
 
-1. Use a local practice screen. Leave the default keyboard alone. Use invented messages and send nothing.
-2. Start with Gboard. Give each proposed layout a short warm-up. Explain the two blocks once. Let the user type unaided after that.
-3. Try “See you at five”, “I'm on my way.” and “Tea at 4?” on each layout. Swap the order of the two designs on a second pass.
+1. Use the practice pad. Remember the ticked layout so you can restore it afterwards. Use invented messages and send nothing.
+2. Start with Gboard. Give each proposed layout a short warm-up. Explain the grouping once. Let the user type unaided after that.
+3. Try “See you at five”, “I'm on my way.” and “Tea at 4?” on each layout. Reverse the order of the layouts on a second pass.
 4. Type the two mistakes above. Ask the user to fix each and recover three accidental deletions. Avoid pointing to the controls.
 5. Count wrong letters on the first tap, searches that need help and corrections completed unaided. Ask which layout feels easiest. Record counts only.
 
-Prefer stacked QWERTY if it reduces mis-hits, both corrections work unaided and finding letters feels acceptable. Keep conventional QWERTY if moving between blocks makes finding keys harder. If neither improves on Gboard, keep Gboard and revisit the layout before building a system keyboard.
+Compare how easily the user finds letters on Stacked and Paired. Check whether the user makes fewer mistakes and can correct both examples unaided. Keep Gboard available throughout.
 
 ## Android keyboard checks
 
-1. Check the shared keyboard view in the app and in Stacked mode in another app. Test touch boundaries, cancellation, long presses, Shift, symbols, cursor movement and Undo.
+1. Select each layout and check that the same layout appears in the practice pad and in another app. Test touch boundaries, cancellation, long presses, Shift, symbols, cursor movement and Undo.
 2. Check the Android [InputMethodService](https://developer.android.com/develop/ui/views/touch-and-input/creating-input-method) with editors that expose different [InputConnection](https://developer.android.com/reference/android/view/inputmethod/InputConnection) features. Check selections and field actions. Test emoji and accented characters as single visible units.
 3. Keep typing offline. Omit internet permission, analytics, saved keystrokes, learning and automatic word replacement. Hold at most 32 deletions in memory. Disable previews and Undo in password and PIN fields. Never read those fields for corrections.
 4. Check the preferred messaging app, a browser search, a multi-line note, number fields and a dummy password. Check keyboard switching, screen fit, font scaling and the settings shortcut back to Gboard.
