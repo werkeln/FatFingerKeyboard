@@ -54,13 +54,14 @@ Each pair of lines follows one laptop row. Read the top line first, then the blu
    Z      X      C      V      B
    N      M      ,      .      ?
 
-  123    Shift      Space      ↵
+  123    Caps       Space      ↵
 ```
 
 - Gaps separate the pairs. Punctuation has a purple tint.
 - Start with bold 25 sp letters, about 29 dp at the current font scale. Check actual rendering on the phone. Use clear boundaries and strong contrast in both themes.
-- Show each letter in the case it will type. Highlight Shift when uppercase is active. Start sentences with a capital in ordinary prose.
-- Highlight the pressed key immediately. Commit once on release. Allow a slide to the intended key before release. Cancel if the finger leaves the board. No timed gestures or repeat on hold.
+- Show each letter in the case it will type. Highlight Caps when uppercase is active. A double tap within 400 ms locks uppercase. Underline CAPS until the next Caps tap unlocks it.
+- Highlight the pressed key immediately. Commit once on release. Allow a slide to the intended key before release. Cancel if the finger leaves the board. Holding a key does not repeat it.
+- Ignore new taps for 200 ms after an accepted press, except Delete and the second Caps tap that locks uppercase. Delete starts no cooldown.
 - Keep 123, ABC, Space and the editing controls in consistent places. Include digits, common symbols, @ and £. Give numeric fields a number pad.
 - Leave sending to the app in chat fields. Keep Delete well away from any action that submits text.
 
@@ -83,7 +84,7 @@ Compare how easily the user finds letters on Stacked and Paired. Check whether t
 
 ## Android keyboard checks
 
-1. Select each layout and check that the same layout appears in the practice pad and in another app. Test touch boundaries, cancellation, long presses, Shift, symbols, cursor movement and Undo.
+1. Select each layout and check that the same layout appears in the practice pad and in another app. Test touch boundaries, cancellation, long presses, Caps, symbols, cursor movement and Undo.
 2. Check the Android [InputMethodService](https://developer.android.com/develop/ui/views/touch-and-input/creating-input-method) with editors that expose different [InputConnection](https://developer.android.com/reference/android/view/inputmethod/InputConnection) features. Check selections and field actions. Test emoji and accented characters as single visible units.
 3. Keep typing offline. Omit internet permission, analytics, saved keystrokes, learning and automatic word replacement. Hold at most 32 deletions in memory. Disable previews and Undo in password and PIN fields. Never read those fields for corrections.
 4. Check the preferred messaging app, a browser search, a multi-line note, number fields and a dummy password. Check keyboard switching, screen fit, font scaling and the settings shortcut back to Gboard.

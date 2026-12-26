@@ -72,7 +72,7 @@ class StackedKeyboard : InputMethodService() {
             layout = keyboard?.selectedLayout ?: Layout.Stacked,
             page = if (numeric) Page.Numbers else Page.Letters,
             capital = capsMode != 0 && (cursor == 0 || info.initialCapsMode and capsMode != 0),
-            enter = enter, switcher = true,
+            enter = enter, switcher = true, capsLocked = board.capsLocked,
         )
         keyboard?.show(board)
     }
@@ -107,7 +107,8 @@ class StackedKeyboard : InputMethodService() {
     private fun press(key: String): Board {
         val input = currentInputConnection ?: return board
         when (key) {
-            "Shift" -> board = board.copy(capital = !board.capital)
+            "Caps" -> board = board.copy(capital = !board.uppercase, capsLocked = false)
+            "CapsLock" -> board = board.copy(capsLocked = true)
             "123" -> board = board.copy(page = Page.Numbers)
             "More" -> board = board.copy(page = Page.More)
             "ABC" -> board = board.copy(page = Page.Letters)

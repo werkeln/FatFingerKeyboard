@@ -141,10 +141,87 @@ class PracticeTest {
         assertEquals(null, Deletions.record(one, Snapshot(1, "c", ""), "c", now.copy(after = "x")))
     }
 
-    @Test fun staysInsideDraftAndUsesOneShotShift() {
+    @Test fun cooldownRejectsRepeatsAndOtherKeysWithoutExtendingTheWait() {
+        val cooldown = PressCooldown()
+        var state = Practice()
+        fun tap(key: String, time: Long) {
+            if (cooldown.accept(time, key)) state = state.press(key)
+        }
+        tap("A", 0)
+        tap("A", 40)
+        tap("B", 100)
+        tap("Space", 199)
+        assertEquals("A", state.draft.text)
+        tap("B", 200)
+        assertEquals("Ab", state.draft.text)
+        assertFalse(cooldown.ready(399))
+        assertTrue(cooldown.ready(400))
+    }
+
+    @Test fun cooldownSurvivesPageChangesAndCaps() {
+        val cooldown = PressCooldown()
+        var state = Practice()
+        fun tap(key: String, time: Long) {
+            if (cooldown.accept(time, key)) state = state.press(key)
+        }
+        tap("123", 500)
+        tap("1", 540)
+        tap("ABC", 700)
+        tap("Space", 820)
+        tap("Caps", 900)
+        tap("A", 1050)
+        tap("B", 1100)
+        assertEquals("b", state.draft.text)
+    }
+
+    @Test fun deleteWorksDuringCooldownAndDoesNotStartOrExtendOne() {
+        val cooldown = PressCooldown()
+        assertTrue(cooldown.accept(100, "Caps"))
+        assertTrue(cooldown.ready(101, "Delete"))
+        assertTrue(cooldown.accept(102, "Delete"))
+        assertFalse(cooldown.secondCaps(105))
+        assertTrue(cooldown.accept(130, "Delete"))
+        assertFalse(cooldown.accept(299, "A"))
+        assertTrue(cooldown.accept(300, "A"))
+        assertTrue(cooldown.accept(580, "Delete"))
+        assertTrue(cooldown.accept(581, "B"))
+    }
+
+    @Test fun secondCapsTapCanBypassTheCooldown() {
+        val cooldown = PressCooldown()
+        assertTrue(cooldown.accept(100, "Caps"))
+        assertFalse(cooldown.accept(150))
+        assertTrue(cooldown.secondCaps(190))
+        assertTrue(cooldown.accept(190, "Caps"))
+        assertFalse(cooldown.secondCaps(200))
+        assertFalse(cooldown.accept(210))
+        assertTrue(cooldown.accept(500, "Caps"))
+        assertTrue(cooldown.secondCaps(900))
+        assertFalse(cooldown.secondCaps(901))
+        assertTrue(cooldown.accept(1000, "Caps"))
+        assertTrue(cooldown.accept(1200))
+        assertFalse(cooldown.secondCaps(1250))
+    }
+
+    @Test fun lockedCapsSurvivesLettersSpacesSymbolsAndEditsUntilTappedAgain() {
+        for (layout in Layout.entries) {
+            var state = Practice(layout).press("Caps").press("CapsLock")
+            for (key in listOf("A", "B", "Space", "123", "4", "ABC", "C", "Delete", "Undo")) {
+                state = state.press(key)
+                assertTrue(state.board.capsLocked)
+            }
+            assertEquals("AB 4C", state.draft.text)
+            assertEquals("CAPS", state.board.label("Caps"))
+            state = state.press("Caps").press("D")
+            assertFalse(state.board.capsLocked)
+            assertEquals("AB 4Cd", state.draft.text)
+        }
+    }
+
+    @Test fun staysInsideDraftAndUsesOneShotCaps() {
         var state = Practice()
         for (key in listOf("←", "→", "Delete", "Undo")) assertEquals(state, state.press(key))
-        for (key in listOf("Shift", "A", "Shift", "B", "C", ".", "Space", "D", "↵", "E")) {
+        for (key in listOf("Caps", "A", "Caps", "B", "C", ".", "Space", "D", "↵", "E")) {
             state = state.press(key)
         }
         assertEquals("aBc. D\nE", state.draft.text)
@@ -155,14 +232,14 @@ class PracticeTest {
         val start = Practice().press("A").press("B").press("←")
         val numbers = start.copy(layout = Layout.Paired).press("123")
         assertEquals(start.draft, numbers.draft)
-        assertFalse(numbers.board.enabled("Shift"))
+        assertFalse(numbers.board.enabled("Caps"))
         assertEquals(Draft("A4b", 2), numbers.press("4").press("ABC").draft)
     }
 
-    @Test fun labelsMatchEveryLetterBeforeAndAfterShift() {
+    @Test fun labelsMatchEveryLetterBeforeAndAfterCaps() {
         for (layout in Layout.entries) {
             var state = Practice(layout)
-            for (key in listOf("A", "B", "Shift", "C", "D", ".", "Space", "E")) {
+            for (key in listOf("A", "B", "Caps", "C", "D", ".", "Space", "E")) {
                 if (key.length == 1) {
                     assertEquals(state.board.label(key), state.press(key).draft.text.takeLast(1))
                 }
@@ -170,7 +247,7 @@ class PracticeTest {
             }
             assertEquals("AbCd. E", state.draft.text)
             assertEquals("f", state.board.label("F"))
-            assertEquals("Shift", state.board.label("Shift"))
+            assertEquals("Caps", state.board.label("Caps"))
         }
     }
 

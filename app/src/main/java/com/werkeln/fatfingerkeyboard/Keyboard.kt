@@ -6,6 +6,7 @@ import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Typeface
+import android.os.SystemClock
 import android.util.TypedValue
 import android.view.MotionEvent
 import android.view.View
@@ -13,6 +14,22 @@ import android.view.ViewGroup
 import android.widget.Button
 import androidx.core.content.edit
 import kotlin.math.roundToInt
+
+internal class PressCooldown {
+    private var readyAt = 0L
+    private var capsAt: Long? = null
+
+    fun ready(timeMs: Long, key: String? = null) =
+        key == "Delete" || timeMs >= readyAt || (key == "Caps" && secondCaps(timeMs))
+    fun secondCaps(timeMs: Long) = capsAt?.let { timeMs - it in 0L..400L } == true
+
+    fun accept(timeMs: Long, key: String? = null): Boolean {
+        if (!ready(timeMs, key)) return false
+        capsAt = if (key == "Caps" && !secondCaps(timeMs)) timeMs else null
+        if (key != "Delete") readyAt = timeMs + 200L
+        return true
+    }
+}
 
 // Alternate brightness across all six rows. The lower half starts on the darker shade.
 internal fun Board.rowColor(row: Int, dark: Boolean, alternateRows: Boolean = true): Long {
@@ -38,6 +55,7 @@ internal class KeyboardView(context: Context, private val press: (String) -> Boa
     private lateinit var board: Board
     private var lines = emptyList<List<Key>>()
     private val fingers = mutableMapOf<Int, Key?>()
+    private val cooldown = PressCooldown()
     private val appearance = context.getSharedPreferences("appearance", Context.MODE_PRIVATE)
     var selectedLayout: Layout
         get() = Layout.fromSetting(appearance.getString("layout", null))
@@ -64,7 +82,7 @@ internal class KeyboardView(context: Context, private val press: (String) -> Boa
             cancelTouches()
             removeAllViews()
             val mode = when (next.page) {
-                Page.Letters -> "Shift"
+                Page.Letters -> "Caps"
                 Page.Numbers -> "More"
                 Page.More -> if (next.switcher) "Switch" else "123"
             }
@@ -139,6 +157,13 @@ internal class KeyboardView(context: Context, private val press: (String) -> Boa
         fingers.clear()
     }
 
+    fun acceptPress(timeMs: Long = SystemClock.uptimeMillis(), key: String? = null): Boolean {
+        if (!cooldown.accept(timeMs, key)) return false
+        // A second finger already on the board must not commit when it lifts.
+        cancelTouches()
+        return true
+    }
+
     // The input method can reuse a hidden view after the practice pad changes the setting.
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
@@ -175,6 +200,7 @@ internal class KeyboardView(context: Context, private val press: (String) -> Boa
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
                 if (event.actionMasked == MotionEvent.ACTION_DOWN) cancelTouches()
                 val key = keyAt(event.getX(index), event.getY(index)) ?: return true
+                if (!cooldown.ready(event.eventTime, key.code)) return true
                 fingers[id] = key
                 key.isPressed = true
             }
@@ -199,7 +225,7 @@ internal class KeyboardView(context: Context, private val press: (String) -> Boa
                 val old = fingers.remove(id)
                 old?.isPressed = old in fingers.values
                 val key = keyAt(event.getX(index), event.getY(index))
-                if (key != null && key.isEnabled) key.performClick()
+                key?.clickAt(event.eventTime)
             }
             MotionEvent.ACTION_CANCEL -> cancelTouches()
         }
@@ -220,19 +246,36 @@ internal class KeyboardView(context: Context, private val press: (String) -> Boa
         private val radius = 8 * density
         private var label = ""
         private var baseline = 0f
+        private var clickCode = code
 
         init {
             isFocusable = true
-            setOnClickListener { show(press(code)) }
+            setOnClickListener { show(press(clickCode)) }
+        }
+
+        // Touch events and accessibility clicks share the same monotonic clock.
+        override fun performClick() = prepareClick(SystemClock.uptimeMillis()) && super.performClick()
+
+        fun clickAt(timeMs: Long) {
+            if (prepareClick(timeMs)) super.performClick()
+        }
+
+        private fun prepareClick(timeMs: Long): Boolean {
+            val unlocking = code == "Caps" && board.capsLocked
+            val lock = code == "Caps" && !unlocking && cooldown.secondCaps(timeMs)
+            if (!isEnabled || !acceptPress(timeMs, if (unlocking) null else code)) return false
+            clickCode = if (lock) "CapsLock" else code
+            return true
         }
 
         fun refresh() {
             val next = board.label(code)
             isEnabled = board.enabled(code)
-            isSelected = code == "Shift" && board.capital
+            isSelected = code == "Caps" && board.uppercase
             if (next == label) return
             label = next
             contentDescription = when (label) {
+                "CAPS" -> "Caps lock on. Tap to turn off"
                 "←" -> "Move left"
                 "→" -> "Move right"
                 "↵" -> "New line"
@@ -274,6 +317,7 @@ internal class KeyboardView(context: Context, private val press: (String) -> Boa
             canvas.drawRoundRect(inset, inset, width - inset, height - inset, radius, radius, paint)
             paint.color = if (dark != active) 0xFFFFFFFF.toInt() else 0xFF0B1927.toInt()
             if (!isEnabled) paint.alpha = 135
+            paint.isUnderlineText = code == "Caps" && board.capsLocked
             canvas.drawText(label, width / 2f, baseline, paint)
         }
     }

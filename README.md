@@ -9,7 +9,11 @@ Big Keys provides two QWERTY layouts for Android and a practice pad for comparin
 3. Open **Big Keys** and tap **Stacked** or **Paired**. The tick shows the saved layout. It applies to the practice pad and the next time Big Keys opens in another app.
 4. To change back to another keyboard, tap **123**, **More**, then **Switch**. Choose your usual keyboard. Android's keyboard picker also works.
 
-Letters show the case that will be typed. Shift overrides it once. The keyboard uses the field type to choose initial capitals and a starting page. Numeric fields open with digits. In chat fields marked Send, **Done** hides the keyboard and leaves sending to the app.
+Letters show the case that will be typed. Tap **Caps** once to change case for the next letter. Tap it twice within 400 ms to lock uppercase. The key shows underlined **CAPS** until you tap it once to unlock.
+
+The keyboard uses the field type to choose initial capitals and a starting page. Numeric fields open with digits. In chat fields marked Send, **Done** hides the keyboard and leaves sending to the app.
+
+Keys share a 200 ms cooldown. **Delete** works immediately and starts no cooldown. Each tap deletes once. A second Caps tap to lock uppercase can also bypass the wait. Ignored taps do not extend it. The layout tabs and colour switch share the practice keyboard's cooldown.
 
 Tap **Undo** once per character to restore up to 32 consecutive deletions. For example, deleting **t**, **a**, then **c** from “cat” leaves an empty field. Three taps on **Undo** restore “c”, “ca”, then “cat”. Typing new text or moving the cursor clears the history.
 

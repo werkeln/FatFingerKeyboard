@@ -23,7 +23,10 @@ internal data class Board(
     val canGoRight: Boolean = true,
     val enter: String = "↵",
     val switcher: Boolean = false,
+    val capsLocked: Boolean = false,
 ) {
+    val uppercase get() = capsLocked || capital
+
     val rows get() = when (page) {
         Page.Letters -> layout.rows
         Page.Numbers -> symbols
@@ -31,8 +34,9 @@ internal data class Board(
     }
 
     fun label(key: String): String = when {
+        key == "Caps" && capsLocked -> "CAPS"
         key == "↵" -> enter
-        key.length == 1 && key[0] in 'A'..'Z' && !capital -> key.lowercase()
+        key.length == 1 && key[0] in 'A'..'Z' && !uppercase -> key.lowercase()
         else -> key
     }
 
@@ -40,7 +44,7 @@ internal data class Board(
         "←", "Delete" -> canGoLeft
         "→" -> canGoRight
         "Undo" -> canUndo
-        "Shift" -> page == Page.Letters
+        "Caps" -> page == Page.Letters
         else -> true
     }
 }
@@ -66,9 +70,10 @@ internal data class Practice(
     val undo: List<String> = emptyList(),
     val page: Page = Page.Letters,
     val shift: Boolean? = null,
+    val capsLocked: Boolean = false,
 ) {
     val board = Board(layout, page, shift ?: draft.sentenceStart, undo.isNotEmpty(),
-        draft.cursor > 0, draft.cursor < draft.text.length)
+        draft.cursor > 0, draft.cursor < draft.text.length, capsLocked = capsLocked)
 
     fun press(key: String): Practice {
         if (!board.enabled(key)) return this
@@ -85,7 +90,8 @@ internal data class Practice(
                 undo = undo.withDeletion(draft.text[pos - 1].toString()),
                 shift = null,
             )
-            "Shift" -> copy(shift = !board.capital)
+            "Caps" -> copy(shift = !board.uppercase, capsLocked = false)
+            "CapsLock" -> copy(shift = null, capsLocked = true)
             "123" -> copy(page = Page.Numbers, shift = null)
             "More" -> copy(page = Page.More)
             "ABC" -> copy(page = Page.Letters, shift = null)
