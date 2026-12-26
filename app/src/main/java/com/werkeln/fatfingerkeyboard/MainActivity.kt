@@ -64,6 +64,7 @@ class MainActivity : ComponentActivity() {
                 var selected by remember { mutableStateOf(practice.state.layout) }
                 Column {
                     LayoutSwitch(selected, dark) { layout ->
+                        if (!keyboard.acceptPress()) return@LayoutSwitch
                         keyboard.selectedLayout = layout
                         practice.state = practice.state.copy(layout = layout, page = Page.Letters)
                         selected = layout
@@ -74,6 +75,7 @@ class MainActivity : ComponentActivity() {
                         Row(
                             Modifier.fillMaxWidth().heightIn(min = 48.dp)
                                 .toggleable(alternate, role = Role.Switch) {
+                                    if (!keyboard.acceptPress()) return@toggleable
                                     alternate = it
                                     keyboard.alternateRows = it
                                 }
